@@ -105,9 +105,11 @@ line. The page number is kept in the address as `#page=N`, and any filter goes b
    a Fall card an October scrape no longer carries is far more likely gone than open.
    A card that also names a later term stays either way; the run prints what it dropped. In September 2026, for example, "Summer 2026"
    disappears from the Term filter while "Fall 2026" stays. Listings that never name a
-   term are kept. Postings more than 60 days old (`--max-age`; it was 90 until Nov 20, 2026)
-   are dropped on both sides of a merge, and again whenever the page is re-rendered with `--data`,
-   so the board sheds its own stale cards and an export's older rows never come back in.
+   term are kept. Postings more than 90 days old (`--max-age`) are dropped on both sides of a
+   merge, and again whenever the page is re-rendered with `--data`, so the board sheds its own
+   stale cards and an export's older rows never come back in. The limit was 60 days from Nov 20
+   to Dec 1, 2026. It went back to 90 because summer internships are advertised months ahead
+   and were aging off while still open.
 
    A posting that names its own application deadline leaves the board the day after it.
    `deadline_for` in `build_data.py` reads a date tied to a deadline cue ("Application
@@ -124,7 +126,7 @@ line. The page number is kept in the address as `#page=N`, and any filter goes b
    and archived; set the flag to `False` to bring jobs back. Useful flags:
 
    - `--date "Oct 1, 2026"` to set the "updated" label yourself
-   - `--max-age 0` to keep postings older than 60 days. The build drops them by
+   - `--max-age 0` to keep postings older than 90 days. The build drops them by
      default: the export reaches a year back, and a dead apply link costs more trust than
      a missing listing earns.
    - `--stats` to print how postings were categorised
@@ -254,7 +256,7 @@ insights page, the history, the ledger or the assistant.
 
       python3 build_data.py --data index.html --max-age 0 --date "<the current updated date>" --no-snapshot --archive - --ledger -
 
-  `--max-age 0` keeps the 60-day trim from removing cards, so the run changes only the events
+  `--max-age 0` keeps the 90-day trim from removing cards, so the run changes only the events
   and the policy hashes in `vercel.json`.
 - Publish only what the organizer has posted. Leave a time or a room out when sources
   disagree, and say so in `note`. A series with no dates yet is one entry, not one per month.

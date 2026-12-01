@@ -1552,7 +1552,7 @@ def report_for(led, months, today=None):
         out += [f"| {r['area']} | ${r['med']:.2f} | ${r['lo']:.2f} to ${r['hi']:.2f} | {r['n']} |" for r in rows]
     table("Skills employers asked for", collections.Counter(dict(skills_in(cards))), 15)
     def reason(w):
-        if re.match(r"last posted before|posted before .* too old", w or ""): return "aged off: posted more than 60 days earlier (90 before Nov 20, 2026)"
+        if re.match(r"last posted before|posted before .* too old", w or ""): return "aged off: posted more than 90 days earlier (60 from Nov 20 to Dec 1, 2026)"
         if w == "left the board": return "left the board before Nov 6, 2026, when builds began recording why"
         return w
     gone = collections.Counter(reason(r.get("why")) for r in every if r["status"] != "open")
@@ -1765,9 +1765,10 @@ def main(argv=None):
     ap.add_argument("--assistant-template", default=os.path.join(here, "assistant_template.html"))
     ap.add_argument("--assistant-out", default=os.path.join(here, "assistant.html"), help="the assistant page (default: assistant.html next to this script); '-' to skip")
     ap.add_argument("--date", default=f"{TODAY:%b} {TODAY.day}, {TODAY.year}", help="'updated' label, e.g. 'Sep 10, 2026'")
-    ap.add_argument("--max-age", type=int, default=60, metavar="DAYS",
-                    help="drop postings older than DAYS (default 60; use 0 to keep everything). "
-                         "A dead apply link costs more trust than a missing listing earns.")
+    ap.add_argument("--max-age", type=int, default=90, metavar="DAYS",
+                    help="drop postings older than DAYS (default 90; use 0 to keep everything). "
+                         "Summer internships are advertised months ahead, so 90 days keeps them up "
+                         "while still clearing out postings that have likely closed.")
     ap.add_argument("--keep-http", action="store_true", help="leave plain-HTTP apply links alone instead of upgrading them to HTTPS")
     ap.add_argument("--strict", action="store_true", help="exit non-zero if a listing contains text shaped like an AI instruction")
     ap.add_argument("--headers", default=None, help="where to write vercel.json with the CSP and security headers ('-' to skip)")
