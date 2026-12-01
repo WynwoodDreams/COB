@@ -658,6 +658,10 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     d.days = dt ? Math.max(0, (NOW - dt.getTime()) / DAY) : null;
     d.hay = [d.company, d.title, d.cat, d.kind, d.majors.join(' '), d.locs.map(l=>l.loc).join(' '), d.counties.join(' '), d.term.join(' '), d.level, d.mode, d.pay, d.flag, d.snippet, d.details.join(' '), d.lang.length ? 'bilingual ' + d.lang.join(' ') : ''].join(' ').toLowerCase();
   });
+  // A posting that names its own application deadline leaves the board at the end of that day,
+  // even if nobody rebuilds. The build drops it too (drop_past_deadline in build_data.py), but
+  // only when a build runs, and the weekly visits job never rewrites this page.
+  for (let i = DATA.length - 1; i >= 0; i--) if (DATA[i].deadline && NOW >= asDate(DATA[i].deadline).getTime() + DAY/2) DATA.splice(i, 1);
   const BYID = new Map(DATA.map(d => [d.id, d]));
 
   const count = (arr, key) => { const m = new Map(); arr.forEach(x => { const v = x[key]; (Array.isArray(v)?v:[v]).forEach(k => { if(k) m.set(k,(m.get(k)||0)+1); }); }); return m; };

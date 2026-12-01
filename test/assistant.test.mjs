@@ -26,6 +26,18 @@ test('the sample set stands in, clearly labelled, when the board cannot be read'
   assert.equal(d.source, 'sample'); assert.ok(d.listings.every(l => l.id.startsWith('sample-')));
   loadListings({ boardPath: board, fresh: true });
 });
+test('a listing leaves the assistant the day after its own deadline, by Miami time', () => {
+  const all = loadListings({ boardPath: board, fresh: true, now: new Date('2026-12-01T12:00:00Z') }).listings;
+  const dated = all.filter(d => d.deadline);
+  if (!dated.length) return;   // a board with no deadlines has nothing to check
+  const day = dated[0].deadline, count = d2 => loadListings({ boardPath: board, fresh: true, now: d2 }).listings.filter(d => d.deadline === day).length;
+  // Late evening in Miami on the deadline is still the deadline day; just after midnight it is not
+  // (03:30 and 05:30 UTC the next day hold in both standard and daylight time).
+  const next = new Date(new Date(day + 'T00:00:00Z').getTime() + 86400000);
+  assert.ok(count(new Date(next.getTime() + 3.5 * 3600000)) > 0, 'still listed late on the deadline day');
+  assert.equal(count(new Date(next.getTime() + 5.5 * 3600000)), 0, 'gone once the next day starts in Miami');
+  loadListings({ boardPath: board, fresh: true });
+});
 test('places map to counties', () => {
   assert.deepEqual(countiesFor('Miami'), ['Miami-Dade']);
   assert.deepEqual(countiesFor('at FAU in Boca'), ['Palm Beach']);

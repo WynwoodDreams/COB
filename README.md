@@ -118,7 +118,11 @@ line. The page number is kept in the address as `#page=N`, and any filter goes b
    programme date or an opening date does not count, and "meet tight deadlines" is not a
    deadline. A year-less date is read as the first one on or after the posting date, the
    latest deadline a posting names wins, and the card keeps it as `deadline`, so it still
-   leaves on time after its row has dropped out of the exports. Cards from older builds,
+   leaves on time after its row has dropped out of the exports. The page and the assistant also
+   check the date themselves, so a listing leaves at the end of its deadline day even if no
+   build runs: the board hides it by the visitor's own clock, and the assistant by the date in
+   Miami (`openNow` in `lib/assistant/listings.js`). The deadline shows on the listing's line
+   as "closes Dec 4" until then. Cards from older builds,
    which no longer carry their description, are read from their title, summary and bullets.
 
    The board lists **internships only** (`INTERNSHIPS_ONLY` in `build_data.py`, from Nov 20,
