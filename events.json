@@ -1,0 +1,24 @@
+[
+  {
+    "name": "305 CodeFest, December 2026 edition",
+    "kind": "Hackathon",
+    "when": "Runs online through Dec 31",
+    "end": "2026-12-31",
+    "where": "Online, run from FIU",
+    "host": "ColorStack at FIU, Upsilon Phi Epsilon and Hack University",
+    "who": "Students in any major. Beginners welcome. Teams of up to four, or solo.",
+    "register": "https://305codefestdec2026.devpost.com/",
+    "details": "https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series",
+    "note": "Organizer pages differ on whether there is an in-person session at FIU. Check the event page before you plan to go."
+  },
+  {
+    "name": "305 Hackathon Series",
+    "kind": "Hackathon series",
+    "when": "Most months through Oct 2027",
+    "end": "2027-10-31",
+    "where": "FIU and online",
+    "host": "Code Crunch, Google Developer Group at FIU and partner student groups",
+    "who": "Students in any major and at any level. 2027 dates are not posted yet.",
+    "register": "https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"
+  }
+]

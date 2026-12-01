@@ -196,6 +196,31 @@ adding or removing a placement is an edit to that file and a rebuild:
 - `featured.json` is the whole truth. A build clears every mark and sets them again from
   the file, so deleting an entry ends that placement on the next build.
 
+## Hackathons and events
+
+Hackathons and similar events sit in a strip above the results, "Hackathons & events", in
+violet so they never read as a listing or a paid card. They are not listings: they never
+enter the cards, the counts, the insights page, the history, the ledger or the assistant.
+
+- The strip shows on page 1 of All areas, Software, IT, Data & AI, and Cloud & DevOps. In any
+  other view it shows only when the search names an event ("hackathon", "FIU", a host's name).
+  An industry view (`#hub=`) never shows it.
+- `events.json` lists them, and every build reads it. Each entry needs `name`, `register` (an
+  https link) and `end`, the last day it stays up. `kind` (shown as the label, "Event" if
+  blank), `when`, `where`, `host`, `who`, `details` (a second link, "Event page") and `note`
+  (a caveat in smaller type) are optional. Any other field stops the build.
+- The build leaves out an entry whose `end` has passed and says to take it out of the file.
+  The page also hides it at the end of that day, so it never shows a past event even if
+  nobody rebuilds.
+- To change events without touching the listings, re-render from the board as it is:
+
+      python3 build_data.py --data index.html --max-age 0 --date "<the current updated date>" --no-snapshot --archive - --ledger -
+
+  `--max-age 0` keeps the 60-day trim from removing cards, so the run changes only the events
+  strip and the policy hashes in `vercel.json`.
+- Publish only what the organizer has posted. Leave a time or a room out when sources
+  disagree, and say so in `note`. A series with no dates yet is one entry, not one per month.
+
 ## South Florida industries
 
 The employers this region is known for, gathered by name rather than by field: sports and

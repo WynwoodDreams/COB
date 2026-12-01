@@ -1208,6 +1208,40 @@ def apply_featured(cards, entries, upgrade=True):
         featured.append(g)
     return featured, added, missing, ended
 
+# ---------- hackathons and events ----------
+# events.json, next to this script, lists hackathons and similar events worth a student's
+# time. They are not listings: they never enter the cards, the insights, the history, the
+# ledger or the assistant. The page shows them in a strip above the results (see "Hackathons
+# and events" in the README). Each entry needs a name, a register link and `end`, the last
+# day it stays up; the build drops an entry once that day has passed, and the page hides it
+# at the end of that day even if nobody rebuilds.
+EVENT_FIELDS = {"name", "kind", "when", "end", "where", "host", "who", "register", "details", "note"}
+
+def load_events(path, upgrade=True):
+    """Read events.json. Returns (live, ended), each a list of cleaned entries."""
+    if not path or path == '-' or not os.path.exists(path): return [], []
+    try:
+        entries = json.load(open(path, encoding='utf-8'))
+    except json.JSONDecodeError as e:
+        sys.exit(f"{path}: not valid JSON ({e})")
+    if not isinstance(entries, list): sys.exit(f"{path}: expected a JSON list of events")
+    today = TODAY.strftime("%Y-%m-%d")
+    live, ended = [], []
+    for i, e in enumerate(entries):
+        where = f"{path} entry {i+1}"
+        if not isinstance(e, dict): sys.exit(f"{where}: expected an object")
+        extra = set(e) - EVENT_FIELDS
+        if extra: sys.exit(f"{where}: unknown field(s) {', '.join(sorted(extra))}; allowed: {', '.join(sorted(EVENT_FIELDS))}")
+        if not s(e.get('name')): sys.exit(f"{where}: needs a name")
+        end = date_str(e.get('end'))
+        if not end: sys.exit(f"{where}: 'end' must be a date like 2026-12-31 (the last day it stays up)")
+        register = url_or_blank(e.get('register'), upgrade)
+        if not register: sys.exit(f"{where}: 'register' must be an http(s) link")
+        ev = {k: s(e.get(k)) for k in ("name", "kind", "when", "where", "host", "who", "note")}
+        ev.update(end=end, register=register, details=url_or_blank(e.get('details'), upgrade))
+        (ended if end < today else live).append(ev)
+    return live, ended
+
 # Descriptions are written by whoever posted the job, and they land in this repo where
 # coding agents read them. None of it reaches an LLM at runtime, so this is an early
 # warning for the humans and agents who work on the repo, not a runtime defence.
@@ -1667,12 +1701,13 @@ def security_headers(pages):
     # that file has to be bundled next to it. See "The opportunity assistant" in the README.
     "functions": {"api/assistant.js": {"maxDuration": 60, "includeFiles": "index.html"}}}
 
-def render_html(template_path, out, date_label):
+def render_html(template_path, out, date_label, events=()):
     tpl = open(template_path, encoding='utf-8').read()
-    for tok in ('__DATA__', '__DATE__', '__HUBS__'):
+    for tok in ('__DATA__', '__DATE__', '__HUBS__', '__EVENTS__'):
         if tpl.count(tok) != 1: sys.exit(f"{template_path}: expected exactly one {tok} placeholder")
     labels = [{"id": h["id"], "label": h["label"], "note": h["note"]} for h in HUBS]
-    return tpl.replace('__DATA__', json_for_html(out)).replace('__HUBS__', json_for_html(labels)).replace('__DATE__', date_label)
+    return (tpl.replace('__DATA__', json_for_html(out)).replace('__HUBS__', json_for_html(labels))
+               .replace('__EVENTS__', json_for_html(list(events))).replace('__DATE__', date_label))
 
 def print_stats(out, items):
     print(collections.Counter(x['cat'] for x in out).most_common())
@@ -1726,6 +1761,8 @@ def main(argv=None):
     ap.add_argument("--headers", default=None, help="where to write vercel.json with the CSP and security headers ('-' to skip)")
     ap.add_argument("--featured", default=os.path.join(here, "featured.json"),
                     help="paid placements to pin at the top of the board (default: featured.json next to this script)")
+    ap.add_argument("--events", default=os.path.join(here, "events.json"),
+                    help="hackathons and events for the strip above the results (default: events.json next to this script); '-' for none")
     ap.add_argument("--stats", action="store_true", help="print classification counters")
     ap.add_argument("--check", action="store_true", help="also write check.txt, one line per card, for eyeballing categories")
     a = ap.parse_args(argv)
@@ -1884,7 +1921,11 @@ def main(argv=None):
             for x in sorted(out, key=lambda x: x['cat']):
                 f.write(f"{x['cat'][:30]:30} | {x['company'][:22]:22} | {x['title'][:55]:55} | {x['level'][:8]:8} | {x['pay'][:14]:14} | {x['flag'][:10]:10} | {x['count']} | {','.join(x['majors'])[:60]}\n")
     if a.out != '-':
-        html = render_html(a.template, out, a.date)
+        events, events_ended = load_events(a.events, upgrade=not a.keep_http)
+        if events or events_ended:
+            print(f"events: {len(events)} up from {a.events}" + (": " + "; ".join(f"{e['name'][:40]} until {e['end']}" for e in events) if events else ""))
+            if events_ended: print(f"  {len(events_ended)} event(s) already ended, take them out of {a.events}: " + "; ".join(f"{e['name'][:40]} ({e['end']})" for e in events_ended))
+        html = render_html(a.template, out, a.date, events)
         with open(a.out, 'w', encoding='utf-8') as f: f.write(html)
         print(f"wrote {a.out} ({len(html):,} chars, updated {a.date})")
         pages = {"/": html, "/index.html": html}

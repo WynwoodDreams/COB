@@ -38,6 +38,8 @@
   --feat:#FFC94D; --feat-2:#FFDB85; --feat-rgb:255,201,77;
   /* Language chip: cyan, quieter than the gold of a paid card. */
   --lang:#5BD0E8; --lang-rgb:91,208,232;
+  /* Hackathons and events: violet, so an event never reads as a listing or a paid card. */
+  --event:#B9A3FF; --event-rgb:185,163,255;
   --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'Inter',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -187,6 +189,26 @@ a.paybtn{text-decoration:none}
 .prep a svg{width:15px;height:15px;flex:none;color:var(--c)}
 .prep a small{font-family:var(--mono);font-size:11px;color:var(--mute)}
 .prep a:hover{border-color:var(--c);background:rgba(var(--c-rgb),.14)}
+/* Hackathons and events: their own strip above the results, never mixed into the listings. */
+.events{margin:0 0 16px}
+.events[hidden]{display:none}
+.events h3{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px}
+.ev{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel);border:1px solid rgba(var(--event-rgb),.38);border-radius:10px;padding:14px 16px}
+.ev-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-family:var(--mono);font-size:12px}
+.ev-kind{color:var(--event);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+.ev-when{color:var(--ink)}
+.ev h4{margin:0;font-size:15.5px;font-weight:600;line-height:1.3}
+.ev p{margin:0;font-size:13px;color:var(--mute)}
+.ev p.ev-note{font-size:12.5px;color:var(--dim)}
+.ev-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:4px}
+.ev-go{font-family:var(--mono);font-size:13px;font-weight:600;color:#160C33;background:var(--event);border-radius:7px;padding:8px 14px;text-decoration:none}
+.ev-go:hover{filter:brightness(1.08)}
+.ev-more{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.ev-more:hover{color:var(--event)}
+@media (max-width:900px){.ev-go{min-height:44px;line-height:28px}.ev-more{padding:10px 0;margin:-10px 0}}
+/* On a phone the strip scrolls sideways, one card at a time, so the listings still start on the first screen. */
+@media (max-width:560px){.ev-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.ev{flex:0 0 86%;scroll-snap-align:start}.ev-grid>.ev:only-child{flex-basis:100%}}
 
 /* rows */
 .rows{display:flex;flex-direction:column;gap:8px;isolation:isolate}
@@ -579,6 +601,7 @@ a.paybtn{text-decoration:none}
         <div class="note" id="rcount" role="status" aria-live="polite"></div>
       </div>
       <div class="prep" id="prep" hidden></div>
+      <section class="events" id="events" aria-labelledby="events-h" hidden></section>
       <div class="rows" id="cards"></div>
     </main>
   </div>
@@ -704,6 +727,34 @@ a.paybtn{text-decoration:none}
     'Cloud & DevOps': { href:BENCH_URL+'#path=cloud', label:'Cloud portfolio projects', tip:'Build a cloud project employers want to see: free step-by-step projects with resume bullets and interview pitches.' },
     'Software, IT, Data & AI': { href:BENCH_URL, label:'Portfolio projects', tip:'Build a project that gets you past the résumé screen: free step-by-step projects with resume bullets and interview pitches.' },
   };
+  // Hackathons and events, from events.json through the build. They are not listings: they
+  // sit in their own strip above the results on page 1 of All areas and the tech areas, and in
+  // any view whose search names one ("hackathon", "FIU"). Each hides itself at the end of its
+  // `end` day, so a past event never shows even if nobody rebuilds.
+  const EVENT_AREAS = ['', 'Software, IT, Data & AI', 'Cloud & DevOps'];
+  const EVENTS_RAW = [{"name":"305 CodeFest, December 2026 edition","kind":"Hackathon","when":"Runs online through Dec 31","where":"Online, run from FIU","host":"ColorStack at FIU, Upsilon Phi Epsilon and Hack University","who":"Students in any major. Beginners welcome. Teams of up to four, or solo.","note":"Organizer pages differ on whether there is an in-person session at FIU. Check the event page before you plan to go.","end":"2026-12-31","register":"https://305codefestdec2026.devpost.com/","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 Hackathon Series","kind":"Hackathon series","when":"Most months through Oct 2027","where":"FIU and online","host":"Code Crunch, Google Developer Group at FIU and partner student groups","who":"Students in any major and at any level. 2027 dates are not posted yet.","note":"","end":"2027-10-31","register":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series","details":""}];
+  const EVENTS = (Array.isArray(EVENTS_RAW) ? EVENTS_RAW : []).map(e => {
+    const v = k => String(e && e[k] || '');
+    const ev = { name:v('name'), kind:v('kind') || 'Event', when:v('when'), where:v('where'), host:v('host'), who:v('who'), note:v('note'),
+                 end:v('end'), register:safeUrl(e && e.register), details:safeUrl(e && e.details) };
+    ev.hay = [ev.name, ev.kind, ev.when, ev.where, ev.host, ev.who, 'event events hackathon hackathons'].join(' ').toLowerCase();
+    return ev;
+  }).filter(e => e.name && e.register && /^\d{4}-\d{2}-\d{2}$/.test(e.end) && NOW < asDate(e.end).getTime() + DAY/2);
+  function renderEvents(){
+    const box = $('#events'), q = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const show = state.page === 1 && !state.hub && (q.length > 0 || EVENT_AREAS.includes(state.area));
+    const list = show ? EVENTS.filter(e => q.every(w => e.hay.includes(w))) : [];
+    box.hidden = !list.length;
+    box.innerHTML = !list.length ? '' : `<h3 id="events-h">Hackathons &amp; events</h3><div class="ev-grid">` + list.map(e => `
+      <article class="ev">
+        <div class="ev-top"><span class="ev-kind">${esc(e.kind)}</span>${e.when ? `<span class="ev-when">${esc(e.when)}</span>` : ''}</div>
+        <h4>${esc(e.name)}</h4>
+        ${e.where || e.host ? `<p>${[e.where, e.host].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
+        ${e.who ? `<p>${esc(e.who)}</p>` : ''}
+        ${e.note ? `<p class="ev-note">${esc(e.note)}</p>` : ''}
+        <div class="ev-act"><a class="ev-go" href="${esc(e.register)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.register))}">Register ↗</a>${e.details ? `<a class="ev-more" href="${esc(e.details)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.details))}">Event page ↗</a>` : ''}</div>
+      </article>`).join('') + '</div>';
+  }
   const planLink = d => BENCH_URL + 'match.html?q=' + encodeURIComponent([d.title, d.snippet, ...d.details].filter(Boolean).join('\n').slice(0, 1500));
   const AREA_ORDER = ['Accounting, Tax & Audit','Finance, Banking & Insurance','Business, Management & Operations','Sales & Business Development','Marketing, Communications & PR','Software, IT, Data & AI','Cloud & DevOps','Civil, Structural & Environmental Engineering','Mechanical, Electrical & Manufacturing Engineering','Architecture, Construction & Design','Science, Sustainability & Environment','Health Sciences & Pharmacy','Mental Health & Social Work','Legal','Human Resources & Talent','Creative: Media, Design & Production','Hospitality, Events, Sports & Entertainment','Education, Nonprofit & Community','Skilled Trades, Automotive & Aviation'];
   const areas = AREA_ORDER.filter(a => areaCounts.has(a)).concat([...areaCounts.keys()].filter(a => !AREA_ORDER.includes(a)).sort());
@@ -868,6 +919,7 @@ a.paybtn{text-decoration:none}
     const pages = Math.max(1, Math.ceil(list.length / PAGE));
     state.page = Math.min(Math.max(1, state.page|0), pages);
     const from = (state.page - 1) * PAGE, to = Math.min(from + PAGE, list.length);
+    renderEvents();
     const noun = jobs ? 'listing' : 'internship';
     // Numbers and fixed words only, so innerHTML is safe here. The breakdown (.rx) is detail a
     // phone hides; the board's updated date (.ru) shows only there, where the tagline is gone.
