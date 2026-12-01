@@ -189,26 +189,28 @@ a.paybtn{text-decoration:none}
 .prep a svg{width:15px;height:15px;flex:none;color:var(--c)}
 .prep a small{font-family:var(--mono);font-size:11px;color:var(--mute)}
 .prep a:hover{border-color:var(--c);background:rgba(var(--c-rgb),.14)}
-/* Hackathons and events: their own strip above the results, never mixed into the listings. */
-.events{margin:0 0 16px}
+/* Hackathons and events: one pill in the Get ready row. It opens a short list under the row;
+   nothing about an event sits above the listings until a visitor asks for it. */
+.prep button.e{--c:var(--event);--c-rgb:var(--event-rgb);display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink);border:1px solid rgba(var(--c-rgb),.35);background:rgba(var(--c-rgb),.06);border-radius:999px;padding:6px 12px 6px 11px}
+.prep button.e svg{width:15px;height:15px;flex:none;color:var(--c)}
+.prep button.e small{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.prep button.e i{font-style:normal;font-size:10px;color:var(--mute);transition:transform .15s}
+.prep button.e[aria-expanded="true"]{border-color:var(--c);background:rgba(var(--c-rgb),.14)}
+.prep button.e[aria-expanded="true"] i{transform:rotate(180deg)}
+.prep button.e:hover{border-color:var(--c);background:rgba(var(--c-rgb),.14)}
+.events{display:grid;gap:12px;margin:-4px 0 16px;padding:4px 0 4px 14px;border-left:2px solid rgba(var(--event-rgb),.5)}
 .events[hidden]{display:none}
-.events h3{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
-.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px}
-.ev{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel);border:1px solid rgba(var(--event-rgb),.38);border-radius:10px;padding:14px 16px}
-.ev-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-family:var(--mono);font-size:12px}
-.ev-kind{color:var(--event);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
-.ev-when{color:var(--ink)}
-.ev h4{margin:0;font-size:15.5px;font-weight:600;line-height:1.3}
-.ev p{margin:0;font-size:13px;color:var(--mute)}
-.ev p.ev-note{font-size:12.5px;color:var(--dim)}
-.ev-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:4px}
-.ev-go{font-family:var(--mono);font-size:13px;font-weight:600;color:#160C33;background:var(--event);border-radius:7px;padding:8px 14px;text-decoration:none}
-.ev-go:hover{filter:brightness(1.08)}
-.ev-more{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;align-items:baseline}
+.ev h4{margin:0;font-size:14px;font-weight:600;line-height:1.4}
+.ev h4 span{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--mute);margin-left:8px;white-space:nowrap}
+.ev p{grid-column:1;margin:0;font-size:12.5px;color:var(--dim)}
+.ev-act{grid-column:2;grid-row:1;display:flex;gap:14px;align-items:baseline;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.ev-go{color:var(--event);font-weight:600;text-decoration:none}
+.ev-go:hover{text-decoration:underline}
+.ev-more{color:var(--mute)}
 .ev-more:hover{color:var(--event)}
-@media (max-width:900px){.ev-go{min-height:44px;line-height:28px}.ev-more{padding:10px 0;margin:-10px 0}}
-/* On a phone the strip scrolls sideways, one card at a time, so the listings still start on the first screen. */
-@media (max-width:560px){.ev-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.ev{flex:0 0 86%;scroll-snap-align:start}.ev-grid>.ev:only-child{flex-basis:100%}}
+@media (max-width:900px){.prep button.e{min-height:44px;padding:6px 14px}}
+@media (max-width:560px){.ev{grid-template-columns:minmax(0,1fr)}.ev h4 span{display:block;margin:0;white-space:normal}.ev-act{grid-column:1;grid-row:auto;margin-top:4px}.ev-act a{padding:10px 0;margin:-6px 0}}
 
 /* rows */
 .rows{display:flex;flex-direction:column;gap:8px;isolation:isolate}
@@ -601,7 +603,7 @@ a.paybtn{text-decoration:none}
         <div class="note" id="rcount" role="status" aria-live="polite"></div>
       </div>
       <div class="prep" id="prep" hidden></div>
-      <section class="events" id="events" aria-labelledby="events-h" hidden></section>
+      <div class="events" id="events" role="region" aria-label="Hackathons and events" hidden></div>
       <div class="rows" id="cards"></div>
     </main>
   </div>
@@ -727,10 +729,11 @@ a.paybtn{text-decoration:none}
     'Cloud & DevOps': { href:BENCH_URL+'#path=cloud', label:'Cloud portfolio projects', tip:'Build a cloud project employers want to see: free step-by-step projects with resume bullets and interview pitches.' },
     'Software, IT, Data & AI': { href:BENCH_URL, label:'Portfolio projects', tip:'Build a project that gets you past the résumé screen: free step-by-step projects with resume bullets and interview pitches.' },
   };
-  // Hackathons and events, from events.json through the build. They are not listings: they
-  // sit in their own strip above the results on page 1 of All areas and the tech areas, and in
-  // any view whose search names one ("hackathon", "FIU"). Each hides itself at the end of its
-  // `end` day, so a past event never shows even if nobody rebuilds.
+  // Hackathons and events, from events.json through the build. They are not listings. They get
+  // one pill in the Get ready row under All areas and the tech areas, and the pill opens a short
+  // list under the row. A search that names one ("hackathon", "FIU") shows the pill in any area
+  // and opens the list. Each event hides itself at the end of its `end` day, so a past event
+  // never shows even if nobody rebuilds.
   const EVENT_AREAS = ['', 'Software, IT, Data & AI', 'Cloud & DevOps'];
   const EVENTS_RAW = [{"name":"305 CodeFest, December 2026 edition","kind":"Hackathon","when":"Runs online through Dec 31","where":"Online, run from FIU","host":"ColorStack at FIU, Upsilon Phi Epsilon and Hack University","who":"Students in any major. Beginners welcome. Teams of up to four, or solo.","note":"Organizer pages differ on whether there is an in-person session at FIU. Check the event page before you plan to go.","end":"2026-12-31","register":"https://305codefestdec2026.devpost.com/","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 Hackathon Series","kind":"Hackathon series","when":"Most months through Oct 2027","where":"FIU and online","host":"Code Crunch, Google Developer Group at FIU and partner student groups","who":"Students in any major and at any level. 2027 dates are not posted yet.","note":"","end":"2027-10-31","register":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series","details":""}];
   const EVENTS = (Array.isArray(EVENTS_RAW) ? EVENTS_RAW : []).map(e => {
@@ -740,20 +743,29 @@ a.paybtn{text-decoration:none}
     ev.hay = [ev.name, ev.kind, ev.when, ev.where, ev.host, ev.who, 'event events hackathon hackathons'].join(' ').toLowerCase();
     return ev;
   }).filter(e => e.name && e.register && /^\d{4}-\d{2}-\d{2}$/.test(e.end) && NOW < asDate(e.end).getTime() + DAY/2);
-  function renderEvents(){
-    const box = $('#events'), q = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const show = state.page === 1 && !state.hub && (q.length > 0 || EVENT_AREAS.includes(state.area));
-    const list = show ? EVENTS.filter(e => q.every(w => e.hay.includes(w))) : [];
-    box.hidden = !list.length;
-    box.innerHTML = !list.length ? '' : `<h3 id="events-h">Hackathons &amp; events</h3><div class="ev-grid">` + list.map(e => `
-      <article class="ev">
-        <div class="ev-top"><span class="ev-kind">${esc(e.kind)}</span>${e.when ? `<span class="ev-when">${esc(e.when)}</span>` : ''}</div>
-        <h4>${esc(e.name)}</h4>
-        ${e.where || e.host ? `<p>${[e.where, e.host].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
-        ${e.who ? `<p>${esc(e.who)}</p>` : ''}
-        ${e.note ? `<p class="ev-note">${esc(e.note)}</p>` : ''}
+  let evOpen = null;   // null: open only when the search names an event; true or false once the visitor has toggled it
+  function renderPrep(){
+    const guide = state.area && GUIDES[state.area], bench = state.area && BENCH[state.area], prep = $('#prep'), box = $('#events');
+    const q = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const named = !state.hub && q.length ? EVENTS.filter(e => q.every(w => e.hay.includes(w))) : [];
+    const evs = named.length ? named : (!state.hub && EVENT_AREAS.includes(state.area) ? EVENTS : []);
+    const open = evs.length > 0 && (evOpen === null ? named.length > 0 : evOpen);
+    const evLabel = EVENTS.every(e => /hackathon/i.test(e.kind)) ? 'Hackathons' : 'Events';
+    prep.hidden = !guide && !bench && !evs.length; prep.className = 'prep';
+    prep.innerHTML = prep.hidden ? '' : '<span class="lab">Get ready</span>'
+      + (guide ? `<a class="g" href="${esc(guide.href)}" target="_blank" rel="noopener" title="${esc(guide.tip)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>${esc(guide.label)}<small>${esc(guide.meta)}</small></a>` : '')
+      + (bench ? `<a class="b" href="${esc(bench.href)}" target="_blank" rel="noopener" title="${esc(bench.tip)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.7 6.3 3 3M4 20l4.5-1 10.2-10.2a2.1 2.1 0 0 0-3-3L5.5 16 4 20z"/></svg>${esc(bench.label)}<small>BuildersBench ↗</small></a>` : '')
+      + (evs.length ? `<button class="e" id="ev-tog" type="button" aria-expanded="${open}" aria-controls="events" title="Hackathons and events open to South Florida students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${evLabel}<small>${evs.length}</small><i aria-hidden="true">▾</i></button>` : '');
+    box.hidden = !open;
+    box.innerHTML = !open ? '' : evs.map(e => `
+      <div class="ev">
+        <h4>${esc(e.name)}<span>${[e.when, e.where].filter(Boolean).map(esc).join(' · ')}</span></h4>
         <div class="ev-act"><a class="ev-go" href="${esc(e.register)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.register))}">Register ↗</a>${e.details ? `<a class="ev-more" href="${esc(e.details)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.details))}">Event page ↗</a>` : ''}</div>
-      </article>`).join('') + '</div>';
+        ${e.who || e.host ? `<p>${[e.who, e.host ? 'Run by ' + e.host + '.' : ''].filter(Boolean).map(esc).join(' ')}</p>` : ''}
+        ${e.note ? `<p>${esc(e.note)}</p>` : ''}
+      </div>`).join('');
+    const tog = $('#ev-tog');
+    if (tog) tog.addEventListener('click', () => { evOpen = !open; renderPrep(); const again = $('#ev-tog'); if (again) again.focus(); });
   }
   const planLink = d => BENCH_URL + 'match.html?q=' + encodeURIComponent([d.title, d.snippet, ...d.details].filter(Boolean).join('\n').slice(0, 1500));
   const AREA_ORDER = ['Accounting, Tax & Audit','Finance, Banking & Insurance','Business, Management & Operations','Sales & Business Development','Marketing, Communications & PR','Software, IT, Data & AI','Cloud & DevOps','Civil, Structural & Environmental Engineering','Mechanical, Electrical & Manufacturing Engineering','Architecture, Construction & Design','Science, Sustainability & Environment','Health Sciences & Pharmacy','Mental Health & Social Work','Legal','Human Resources & Talent','Creative: Media, Design & Production','Hospitality, Events, Sports & Entertainment','Education, Nonprofit & Community','Skilled Trades, Automotive & Aviation'];
@@ -909,17 +921,12 @@ a.paybtn{text-decoration:none}
     const hub = HUB_LABELS.find(h => h.id === state.hub);
     const where = state.area ? esc(state.area) + (hub ? ` · ${esc(hub.label)}` : '') : (hub ? esc(hub.label) : '');
     $('#rtitle').innerHTML = where ? where + (qLabel ? ` · ${qLabel}` : '') : (qLabel ? `Results for ${qLabel}` : 'All areas');
-    const guide = state.area && GUIDES[state.area], bench = state.area && BENCH[state.area], prep = $('#prep');
-    prep.hidden = !guide && !bench; prep.className = 'prep';
-    prep.innerHTML = prep.hidden ? '' : '<span class="lab">Get ready</span>'
-      + (guide ? `<a class="g" href="${esc(guide.href)}" target="_blank" rel="noopener" title="${esc(guide.tip)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>${esc(guide.label)}<small>${esc(guide.meta)}</small></a>` : '')
-      + (bench ? `<a class="b" href="${esc(bench.href)}" target="_blank" rel="noopener" title="${esc(bench.tip)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.7 6.3 3 3M4 20l4.5-1 10.2-10.2a2.1 2.1 0 0 0-3-3L5.5 16 4 20z"/></svg>${esc(bench.label)}<small>BuildersBench ↗</small></a>` : '');
+    renderPrep();
     const openings = list.reduce((n,d)=>n+d.count,0);
     // Twenty to a page; a page past the end (a stale link, a filter that shrank the list) clamps to the last.
     const pages = Math.max(1, Math.ceil(list.length / PAGE));
     state.page = Math.min(Math.max(1, state.page|0), pages);
     const from = (state.page - 1) * PAGE, to = Math.min(from + PAGE, list.length);
-    renderEvents();
     const noun = jobs ? 'listing' : 'internship';
     // Numbers and fixed words only, so innerHTML is safe here. The breakdown (.rx) is detail a
     // phone hides; the board's updated date (.ru) shows only there, where the tagline is gone.

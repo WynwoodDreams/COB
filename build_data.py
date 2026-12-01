@@ -1211,7 +1211,7 @@ def apply_featured(cards, entries, upgrade=True):
 # ---------- hackathons and events ----------
 # events.json, next to this script, lists hackathons and similar events worth a student's
 # time. They are not listings: they never enter the cards, the insights, the history, the
-# ledger or the assistant. The page shows them in a strip above the results (see "Hackathons
+# ledger or the assistant. The page shows them behind one pill in the Get ready row (see "Hackathons
 # and events" in the README). Each entry needs a name, a register link and `end`, the last
 # day it stays up; the build drops an entry once that day has passed, and the page hides it
 # at the end of that day even if nobody rebuilds.
@@ -1762,7 +1762,7 @@ def main(argv=None):
     ap.add_argument("--featured", default=os.path.join(here, "featured.json"),
                     help="paid placements to pin at the top of the board (default: featured.json next to this script)")
     ap.add_argument("--events", default=os.path.join(here, "events.json"),
-                    help="hackathons and events for the strip above the results (default: events.json next to this script); '-' for none")
+                    help="hackathons and events for the pill in the Get ready row (default: events.json next to this script); '-' for none")
     ap.add_argument("--stats", action="store_true", help="print classification counters")
     ap.add_argument("--check", action="store_true", help="also write check.txt, one line per card, for eyeballing categories")
     a = ap.parse_args(argv)
