@@ -1701,13 +1701,25 @@ def security_headers(pages):
     # that file has to be bundled next to it. See "The opportunity assistant" in the README.
     "functions": {"api/assistant.js": {"maxDuration": 60, "includeFiles": "index.html"}}}
 
-def render_html(template_path, out, date_label, events=()):
+# The skills that never read as a skill in the board's readout ("most asked: Excel, SQL and
+# research"): they are requirements, and the insights page still counts them.
+READOUT_SKIP = {"GPA requirement", "Driver's license", "CPR / BLS"}
+
+def readout_skills(ins):
+    """The top skills for the board's readout line, whole board and per area, names only."""
+    sk = (ins or {}).get("skills") or {}
+    top = lambda rows, n: [lab for lab, c in rows if lab not in READOUT_SKIP and c >= MIN_SKILL_N][:n]
+    return {"all": top(sk.get("all") or [], 3), "byArea": {a: top(rows, 3) for a, rows in (sk.get("byArea") or {}).items()}}
+
+def render_html(template_path, out, date_label, events=(), ins=None):
     tpl = open(template_path, encoding='utf-8').read()
-    for tok in ('__DATA__', '__DATE__', '__HUBS__', '__EVENTS__'):
+    for tok in ('__DATA__', '__DATE__', '__HUBS__', '__EVENTS__', '__SKILLS__'):
         if tpl.count(tok) != 1: sys.exit(f"{template_path}: expected exactly one {tok} placeholder")
     labels = [{"id": h["id"], "label": h["label"], "note": h["note"]} for h in HUBS]
+    skills = readout_skills(ins if ins is not None else insights_for(out))
     return (tpl.replace('__DATA__', json_for_html(out)).replace('__HUBS__', json_for_html(labels))
-               .replace('__EVENTS__', json_for_html(list(events))).replace('__DATE__', date_label))
+               .replace('__EVENTS__', json_for_html(list(events))).replace('__SKILLS__', json_for_html(skills))
+               .replace('__DATE__', date_label))
 
 def print_stats(out, items):
     print(collections.Counter(x['cat'] for x in out).most_common())
@@ -1925,12 +1937,12 @@ def main(argv=None):
         if events or events_ended:
             print(f"events: {len(events)} up from {a.events}" + (": " + "; ".join(f"{e['name'][:40]} until {e['end']}" for e in events) if events else ""))
             if events_ended: print(f"  {len(events_ended)} event(s) already ended, take them out of {a.events}: " + "; ".join(f"{e['name'][:40]} ({e['end']})" for e in events_ended))
-        html = render_html(a.template, out, a.date, events)
+        ins = insights_for(out)
+        html = render_html(a.template, out, a.date, events, ins)
         with open(a.out, 'w', encoding='utf-8') as f: f.write(html)
         print(f"wrote {a.out} ({len(html):,} chars, updated {a.date})")
         pages = {"/": html, "/index.html": html}
         if a.insights_out != '-':
-            ins = insights_for(out)
             if a.history != '-':
                 if a.no_snapshot:
                     hist = json.load(open(a.history, encoding='utf-8')) if os.path.exists(a.history) else []

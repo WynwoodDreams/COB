@@ -8,7 +8,43 @@ beside them; see their sections below.
 Visitors filter by area, county, major, term and level, sort by date, pay or employer, and
 apply straight to the employer. Filter state lives in the URL, so any view can be shared.
 
-Listings show 20 to a page (`PAGE` in the template), with Prev, Next and page numbers under
+## The layout: the Big Board
+
+The board is built so internships get the screen and everything else waits one tap away
+(since Dec 1, 2026; before that each listing was a tall card, and one fitted on a laptop
+screen).
+
+- **One line per internship**: role, employer, where, term, pay and how long ago it was posted,
+  under column headings that sort the board (Role and Employer A to Z, Pay highest first,
+  Posted newest first). Ten fit on a 1180 by 760 laptop screen and six on a phone. Clicking a
+  line opens it in place: the chips, the summary, what the posting asks for, the majors it is
+  aimed at, every location, the source line, and Apply. One line is open at a time, and the
+  line you clicked keeps its place on the screen when the one above it closes.
+- **Tags on the line** carry what should not wait for a click: FEATURED (paid, see below), the
+  posting's own deadline ("closes Dec 4"), a language ("Spanish req." when required), and a
+  flag such as "Commission-based".
+- **The readout** above the board says what the current view adds up to: how many
+  internships, their median hourly pay (the insights page's rules, 5 or more figures), how many
+  employers, and the three skills postings ask for most in that area. The skills come from the
+  build (`readout_skills` in `build_data.py`, `__SKILLS__` in the template); requirements such
+  as a GPA are left out. A tech area's guide and BuildersBench link sit at its right end, with
+  Copy link and Reset.
+- **The area rail** lists every area with its count, under short names (`AREA_SHORT` in the
+  template). The full name stays in the address, the readout and each button's tooltip, so
+  shared `#area=` links keep working.
+- **The dock** along the bottom edge holds everything that is not a listing: Board (the count
+  of the current view, and back to the top), Insights, Get ready, and Ask. On a phone it is a
+  tab bar. Insights and Get ready open panels that rise from the dock and close on Escape, on
+  the × or on a second tap.
+  - *Insights* shows the whole board at a glance (median hourly pay, the share that list pay,
+    employers, remote or hybrid roles) and the six best-paid areas as bars; a bar filters the
+    board to that area. It links to the full insights page.
+  - *Get ready* lists the hackathons (see "Hackathons and events"), the current area's guide
+    and BuildersBench projects, and BuildersBench's free certifications, prompt library and
+    portfolio projects (`SUITE` in the template).
+  - *Ask* opens the assistant while `ASSISTANT_URL` is set.
+
+Listings show 40 to a page (`PAGE` in the template), with Prev, Next and page numbers under
 the list: the first and last page, the current one and its neighbours, and an ellipsis for each
 gap. On a phone only the current page sits between the first and last, so the row fits on one
 line. The page number is kept in the address as `#page=N`, and any filter goes back to page 1.
@@ -144,10 +180,10 @@ card as "Original listing", and the card takes the export's posting date. It add
 cards and leaves any card whose posting is not in the export alone. It also works next
 to `--sheet ... --merge`.
 
-A guide can be linked under an area's results header, as a pill in the slim
-"Get ready" row beside the area's BuildersBench projects link: a `GUIDES` entry in the
-`template.html` script (the pill label, a short tag such as PDF, the file, and a tooltip
-with the longer blurb) and the file itself committed next to `index.html`. Cloud & DevOps carries `aws-cloud-careers.pdf`,
+A guide can be linked for an area, at the right end of the readout and in the Get ready
+panel, beside the area's BuildersBench projects link: a `GUIDES` entry in the
+`template.html` script (the link label, a short tag such as PDF, the file, and the longer
+blurb) and the file itself committed next to `index.html`. Cloud & DevOps carries `aws-cloud-careers.pdf`,
 a 15-slide deck on entry-level AWS roles in Florida, for as long as the area is up. To
 take it down, delete the entry and the file and rebuild. The Content-Security-Policy in
 `vercel.json` is set on the page only, so a PDF beside it opens in the browser's viewer.
@@ -184,10 +220,10 @@ adding or removing a placement is an edit to that file and a rebuild:
 - A role that is not on the board yet needs `apply`, and can give `location`, `pay`,
   `summary` and `term`. The build adds it as a card, posted today. A sponsor doesn't have
   to wait for a scrape to pick their role up.
-- A featured card gets a gold border, a gold Apply button and a FEATURED chip whose tooltip
-  says the employer paid for it. That chip is the page's only disclosure of paid placement,
-  so keep it.
-- Up to three featured cards (`FEAT_MAX` in the template) lead whatever view they match,
+- A featured listing gets a gold bar down its left edge, a gold employer name, a gold Apply
+  button and a FEATURED tag on its line whose tooltip says the employer paid for it. That tag
+  is the page's only disclosure of paid placement, so keep it.
+- Up to three featured listings (`FEAT_MAX` in the template) lead whatever view they match,
   under the default "Newest first" sort only. A visitor who sorts by pay or A to Z gets an
   honest list.
 - The page drops the mark itself at the end of the `until` day, even if nobody rebuilds.
@@ -198,17 +234,15 @@ adding or removing a placement is an edit to that file and a rebuild:
 
 ## Hackathons and events
 
-Hackathons and similar events are an extra, not the board. They get one violet pill,
-"Hackathons" with a count, in the slim "Get ready" row under the results header. The pill
-opens a short list under the row (name, when, where, who it is for, a Register link); closed,
-it costs the listings one row and nothing else. They are not listings: they never enter the
-cards, the counts, the insights page, the history, the ledger or the assistant.
+Hackathons and similar events are an extra, not the board. They live in the Get ready panel
+on the dock, with a violet label so they never read as a listing or a paid one, and the dock
+says how many there are. They are not listings: they never enter the lines, the counts, the
+insights page, the history, the ledger or the assistant.
 
-- The pill shows under All areas, Software, IT, Data & AI, and Cloud & DevOps. In any other
-  view it shows only when the search names an event ("hackathon", "FIU", a host's name), and
-  then the list opens by itself, so a search for "hackathon" is answered even though no
-  internship matches. An industry view (`#hub=`) never shows it.
-- The pill reads "Hackathons" while every entry's `kind` says hackathon, and "Events" otherwise.
+- A search that names an event ("hackathon", "FIU", a host's name) puts one violet line at
+  the top of the results saying how many match, with a button that opens Get ready. A search
+  for "hackathon" is answered even though no internship matches it.
+- The label reads "Hackathons" while every entry's `kind` says hackathon, and "Events" otherwise.
 - `events.json` lists them, and every build reads it. Each entry needs `name`, `register` (an
   https link) and `end`, the last day it stays up. `kind` (shown as the label, "Event" if
   blank), `when`, `where`, `host`, `who`, `details` (a second link, "Event page") and `note`
@@ -279,8 +313,7 @@ the board redirects to `insights.html#pay`.
 
 ## The insights page
 
-`insights.html` is a second page, linked from the "Insights" pill beside the subtitle (it
-carries a "New!" badge; drop the `<b class="new">` in `template.html` when it is not new): the
+`insights.html` is a second page, linked from the Insights panel on the board's dock: the
 intern market in numbers, laid out like a stock screener. Everything on it is counted from the
 listings on the board, so it needs no other data and goes stale only when the board does.
 
@@ -390,7 +423,7 @@ Held-back postings are counted in the totals and kept out of the figures.
 
 ## The opportunity assistant (beta)
 
-`assistant.html` is a third page, linked from the board's "Ask the assistant" button: a visitor describes themselves in
+`assistant.html` is a third page, linked from Ask on the board's dock: a visitor describes themselves in
 plain language and gets up to five listings from the board, with why each fits and what the
 posting asks for that they have not mentioned. It is the one part of the site that is not
 static. `api/assistant.js` is a Vercel function; everything it does is in `lib/assistant/`.
@@ -484,8 +517,8 @@ Variables: `AI_GATEWAY_API_KEY` (create one under the team's AI Gateway tab; it 
 read on the server), `ASSISTANT_ENABLED=true`, and `SUPABASE_URL` plus
 `SUPABASE_SERVICE_ROLE_KEY` so sign-ins are kept (see "The beta gate"). Set `ASSISTANT_ENABLED=false` and redeploy
 to stop every AI request when the free promotion ends; the page then shows "The assistant is
-paused" and the board is untouched. The board's "Ask the assistant" pill (beside Insights,
-badged Beta) shows because `ASSISTANT_URL` in `template.html` is set to `assistant.html`; set it
+paused" and the board is untouched. The board's Ask button on the dock (badged Beta)
+shows because `ASSISTANT_URL` in `template.html` is set to `assistant.html`; set it
 to `''` and rebuild to hide it again. The soft launch went out on 2026-11-01. The assistant page
 keeps `noindex`, so search engines do not list it; people reach it from the board.
 
@@ -550,7 +583,7 @@ rebuild:
 
     python3 build_data.py --data index.html --date "Oct 9, 2026"
 
-Once it's set, an invite card sits after the sixth listing in every view. It links out to
+Once it's set, an invite sits after the sixth listing on the first page of every view. It links out to
 the service, not to a form on this page, so the CSP's `form-action 'none'` stays as it is.
 Leave the URL empty and it doesn't appear.
 
@@ -609,9 +642,10 @@ Requires Python 3 with `openpyxl` (`pip install openpyxl`).
 ## Design
 
 Dark and low-chrome, sharing the palette of buildersbench.dev. Green-black page
-`#090D0B`, cards `#101714`, and one accent `#00E37B` used only for employer names, pay,
-freshness and the Apply button, which carries a soft green glow. Inter for text, IBM
-Plex Mono for labels and counts, 12px card radius.
+`#090D0B`, panels and opened lines `#101714`, and one accent `#00E37B` used only for employer
+names, pay, freshness and the Apply button, which carries a soft green glow. Inter for text,
+IBM Plex Mono for labels, counts and the readout. Each colour that is not the accent means one
+thing: gold for a paid listing, cyan for a language, violet for an event, orange for a deadline.
 
 All colours live in the `:root` block at the top of `template.html`, so the whole look
 swaps by editing that block and rebuilding. Every text pair clears WCAG AA: the accent
@@ -622,9 +656,9 @@ A banner at the top of every page links to https://www.buildersbench.dev/. It co
 to the site name and a Visit link under 900px. Its markup is the `.bbar` block in
 `template.html`.
 
-The tech areas link deeper into BuildersBench. Under the results header, Cloud & DevOps
-opens its cloud projects (`#path=cloud`) and Software, IT, Data & AI opens the full
-catalog. Each card in those areas also gets a "Projects for this role" link, which opens
+The tech areas link deeper into BuildersBench. In the readout and the Get ready panel,
+Cloud & DevOps opens its cloud projects (`#path=cloud`) and Software, IT, Data & AI opens the
+full catalog. Each listing in those areas also gets a "Projects for this role" link when opened, which opens
 BuildersBench's Career Match filled in with the job's title, summary and requirements
 (`match.html?q=...`). Career Match matches on keywords, and a bare title often has none.
 The mapping is `BENCH` in `template.html`; add an area to it to give that area the same links.
@@ -643,18 +677,12 @@ gradient stops from CSS classes, so the mark follows `:root` like everything els
 needs no edit if the accent changes. It is `aria-hidden`; the title next to it already
 names the site.
 
-A card lights up under the pointer: it lifts 2px and a short bright arc orbits its edge
-once every 2.6 seconds, with a blurred twin under it for the glow. Both are a conic
-gradient on the card's `::before` and `::after`, masked to a ring so only the edge is
-painted and the card's own background and text contrast stay as they are; the
-gradient's start angle is a registered `@property`, which is what lets it animate
-smoothly. The hover rules only run on `(hover:hover) and (pointer:fine)`, so a phone tap never
-leaves a card stuck lit; on a touch screen a tap on the card itself (not on a link or
-button) runs the light around once instead, and the `lit` class comes off when the lap
-ends. Checked at 320, 360, 390 and 430px: no horizontal scroll, every tap target 44px.
+Listings no longer light up under the pointer: the orbiting arc belonged to the tall cards,
+and on a dense board it would flicker as the pointer crossed the lines. A line takes the
+panel colour on hover and while it is open, with a green bar down its left edge.
 
 None of these animations run under `prefers-reduced-motion: reduce`, which leaves a still
-mark, a solid caret and a card that changes colour without moving. That rule needs `*, *::before, *::after` — a bare `*` matches elements
+mark and a solid caret. That rule needs `*, *::before, *::after` — a bare `*` matches elements
 only, and would leave the caret blinking.
 
 ## Mobile
@@ -667,13 +695,12 @@ at 16px so iOS does not zoom on focus, and `.wrap` respects `env(safe-area-inset
 for notched phones. Checked at 320, 360, 390 and 430px wide plus landscape.
 
 At 640px and below both pages go further, so a phone opens on listings rather than
-furniture. On the board: the title and the Insights and Assistant buttons (icons only) share
-one row; the search box is what sticks to the top, with the filter button inside it (it shows
-how many filters are on) in place of the Filters bar; the area strip loses its label and
-counts; the result line is just "532 listings · updated Oct 29"; and each card leads with its
-title, then employer, place and age, a few chips, and Apply beside Details. The description,
-majors and source line move into Details, which every card has on a phone (`.m-only`) and only
-cards with more to show have on a desktop.
+furniture. On the board: the banner and title shrink to one line each and the mark and tagline
+go; the search box is what sticks to the top, with the filter button inside it (it shows how
+many filters are on) in place of the Filters bar; the readout is one line, the count and the
+median pay, with Copy link and Reset as icons; the area strip loses its counts; each line is the
+title over employer, place, pay and term; and the dock becomes a tab bar of Board, Insights,
+Get ready and Ask. An opened line puts Apply first.
 On the assistant: back, title and start over share one pinned row; the
 composer sits at the bottom of the screen from the start; messages have no You/Assistant
 labels; the counter shows only within 100 characters of the limit; the disclaimer is one
@@ -682,7 +709,7 @@ count of how many are not in the visitor's profile. Desktop layout is unchanged.
 
 ## Outbound links
 
-Each card names the domain its Apply button opens, under the button, because the board
+Each opened listing names the domain its Apply button opens, under the button, because the board
 links out to more than 160 employer and applicant-tracking domains that come from scraped
 postings. Per-location links in the details panel carry the same information as a tooltip.
 

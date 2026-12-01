@@ -20,8 +20,15 @@ Read this before the rest. It overrides the roadmap below where they disagree.
 - **ResumeCanvas may become a paid product.** Nothing about pricing is decided. Until it is,
   do not build a paywall, and do not make anything in COB or BuildersBench depend on
   ResumeCanvas being free. See "Charging for ResumeCanvas" below.
-- **COB's assistant is in soft launch (2026-11-01).** The board's "Ask the assistant" button,
-  badged Beta, links to it. Traffic is about 25 to 50 visitors a week, well inside the
+- **COB's board is the Big Board (2026-12-01).** At the owner's ask, the board gives
+  internships the screen (one line each, opening in place) and moves everything else to a
+  dock along the bottom: Insights, Get ready (hackathons, plus BuildersBench's certifications,
+  prompts and projects) and Ask. The owner asked for room for the certifications and prompts,
+  so the Get ready links to BuildersBench's `/certifications.html` and `/prompts.html` are
+  made at the owner's ask, not an exception to "stay separate" below. See COB's README,
+  "The layout: the Big Board".
+- **COB's assistant is in soft launch (2026-11-01).** Ask, on the board's dock and badged
+  Beta, links to it. Traffic is about 25 to 50 visitors a week, well inside the
   assistant's limits (400 requests a day per function instance, 40 an hour per visitor).
   `ASSISTANT_ENABLED=false` in Vercel pauses it.
 - **COB keeps the assistant's sign-ins in a database (2026-11-03).** The assistant asks for a
@@ -114,6 +121,8 @@ What each site accepts from the others. Add a row here whenever you add or chang
 |---|---|---|---|
 | BuildersBench | `/#path=<id>` | Opens one career path (`ai`, `cloud`, `cs`, `cyber`, `data`, `helpdesk`, `swe`, `tech-it`) | Works; COB's Cloud & DevOps area links `#path=cloud`, hidden while COB has no cloud internships (since 2026-11-20, when COB dropped its entry-level jobs) |
 | BuildersBench | `/#project=<id>` | Opens one project | Works |
+| BuildersBench | `/certifications.html` | Opens the free certifications page | Works; COB's Get ready panel links it (2026-12-01) |
+| BuildersBench | `/prompts.html` | Opens the prompt library | Works; COB's Get ready panel links it (2026-12-01) |
 | BuildersBench | `/match.html?q=<posting text>` (or `#q=`) | Prefills Career Match with a job's title, summary and requirements and runs the match | Works (fixed 2026-10-31); COB's "Projects for this role" uses it |
 | ResumeCanvas | `/?voice=1` | Starts voice dictation | Works |
 | ResumeCanvas | `/#jd=<posting text>` | Opens match mode with the job description filled in | Planned, on hold |
@@ -125,7 +134,7 @@ What each site accepts from the others. Add a row here whenever you add or chang
 
 | From → To | COB | BuildersBench | ResumeCanvas |
 |---|---|---|---|
-| **COB** | — | Banner on every page; "Projects for this role" on tech-area cards (board and assistant) | None |
+| **COB** | — | Banner on every page; "Projects for this role" on tech-area listings (board and assistant); certifications, prompts and projects in the Get ready panel | None |
 | **BuildersBench** | Hero button, partner card, footer | — | None |
 | **ResumeCanvas** | None | None | — |
 
@@ -149,6 +158,12 @@ until the owner says otherwise (see "Current direction").
 | Step | Repo | Status |
 |---|---|---|
 | `match.html` reads `?q=` and runs the match on load, so COB's existing "Projects for this role" link works | 4Projects | Done (2026-10-31) |
+
+### Done at the owner's ask
+
+| Step | Repo | Status |
+|---|---|---|
+| COB's Get ready panel links BuildersBench's certifications, prompts and projects | COB | Done (2026-12-01) |
 
 ### Later, on hold: connect the sites
 

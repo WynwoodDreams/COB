@@ -34,33 +34,50 @@
   --ink:#E9F1ED; --mute:#8FA39B; --dim:#66796F;
   --amber:#00E37B; --amber-2:#5BF2AC; --amber-dim:rgba(0,227,123,.13); --amber-glow:rgba(0,227,123,.35);
   --glow:0 0 24px rgba(0,227,123,.28);
-  /* Featured (paid) cards: gold, so they never read as one of the free areas. */
+  /* Featured (paid) listings: gold, so they never read as one of the free areas. */
   --feat:#FFC94D; --feat-2:#FFDB85; --feat-rgb:255,201,77;
-  /* Language chip: cyan, quieter than the gold of a paid card. */
+  /* Language tags: cyan, quieter than the gold of a paid listing. */
   --lang:#5BD0E8; --lang-rgb:91,208,232;
-  /* Hackathons and events: violet, so an event never reads as a listing or a paid card. */
+  /* Hackathons and events: violet, so an event never reads as a listing or a paid one. */
   --event:#B9A3FF; --event-rgb:185,163,255;
+  /* A posting's own application deadline. */
+  --close:#FFB26B; --close-rgb:255,178,107;
   --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'Inter',system-ui,sans-serif;
+  /* The Big Board: listings are one line each, so a screen holds a dozen of them. Everything
+     that is not a listing sits on the dock along the bottom edge (Insights, Get ready, Ask). */
+  --dock-h:42px;
+  --cols:minmax(0,2.8fr) minmax(0,1.3fr) minmax(0,1.1fr) 86px 112px 40px 14px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 /* '*' alone would miss ::after, which is where the caret lives. */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-button,a,select,input,label{-webkit-tap-highlight-color:rgba(124,140,255,.18)}
-body{margin:0;background:var(--bg);background-image:radial-gradient(900px 380px at 18% -120px,rgba(0,227,123,.10),transparent 70%);background-repeat:no-repeat;color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
-a{color:inherit} button{font:inherit;cursor:pointer}
+button,a,select,input,label{-webkit-tap-highlight-color:rgba(0,227,123,.15)}
+body{margin:0;background:var(--bg);background-image:radial-gradient(900px 380px at 18% -120px,rgba(0,227,123,.10),transparent 70%);background-repeat:no-repeat;color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--dock-h) + env(safe-area-inset-bottom,0px))}
+a{color:inherit} button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.wrap{max-width:1280px;margin:0 auto;padding:26px 24px 60px;
+.wrap{max-width:1320px;margin:0 auto;padding:12px 24px 36px;
   padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* header */
-.head{display:flex;justify-content:space-between;align-items:center;gap:14px 28px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--rule)}
-.head h1{font-family:var(--mono);font-weight:600;font-size:clamp(22px,3.2vw,34px);letter-spacing:-.01em;margin:0;line-height:1.1}
-.head h1 span{color:var(--amber)}
-.head .sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-family:var(--mono);font-size:12px;color:var(--mute);margin-top:5px}
-.title{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 420px}
+/* ---------- sibling-site banner ---------- */
+.bbar{border-bottom:1px solid var(--rule);background:linear-gradient(180deg,rgba(0,227,123,.07),rgba(0,227,123,0))}
+.bbar a{display:flex;align-items:center;gap:12px;max-width:1320px;margin:0 auto;
+  padding:6px 24px;min-height:34px;text-decoration:none;color:var(--mute);
+  font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+.bbar a:hover{color:var(--ink);background:rgba(0,227,123,.05)}
+.bbar svg{flex:none;color:var(--amber)}
+.bbar .kicker{color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-size:10.5px;flex:none}
+.bbar .name{color:var(--amber);font-weight:600;flex:none}
+.bbar .pitch{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbar .go{margin-left:auto;flex:none;color:var(--amber);font-weight:600}
+
+/* ---------- header: one row, title left, search right ---------- */
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding:4px 0 10px}
+.title{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 380px}
 /* Sibling of the BuildersBench mark: glowing nodes on thin links, turning slowly. */
-.mark{flex:none;width:68px;height:68px;color:var(--amber);filter:drop-shadow(0 0 7px var(--amber-glow))}
+.mark{flex:none;width:46px;height:46px;color:var(--amber);filter:drop-shadow(0 0 6px var(--amber-glow))}
 .mark svg{width:100%;height:100%;overflow:visible;transform-origin:50% 50%;animation:markspin 12s linear infinite}
 .mark .link{stroke:currentColor;stroke-width:.7;stroke-linecap:round;fill:none}
 .mark .ring{opacity:.6}
@@ -70,20 +87,17 @@ a{color:inherit} button{font:inherit;cursor:pointer}
 .mark .n1{stop-color:var(--amber);stop-opacity:.9}
 .mark .n2{stop-color:var(--amber);stop-opacity:0}
 @keyframes markspin{to{transform:rotate(360deg)}}
+.head h1{font-family:var(--sans);font-weight:800;letter-spacing:-.03em;font-size:clamp(20px,2.3vw,27px);margin:0;line-height:1.1}
+.head h1 span{color:var(--amber)}
 /* No whitespace before ::after, so the caret cannot wrap away from the last word. */
 .head h1::after{content:'';display:inline-block;width:.5ch;height:.86em;margin-left:.12em;vertical-align:-.08em;
   background:var(--amber);box-shadow:0 0 14px var(--amber-glow);animation:caret 1.1s steps(2,end) infinite}
 @keyframes caret{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
-/* The counts sit as one quiet line under the tagline, not as a second headline. */
-/* The right-hand column: the totals above the search box, both pinned to the right edge. */
-.head-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:0 1 360px;min-width:220px}
-.head-side .search{flex:none;width:100%}
-.stats{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;font-family:var(--mono);font-size:12px;color:var(--dim)}
-.stats b{color:var(--ink);font-weight:600;margin-right:4px}
+.head .sub{font-family:var(--mono);font-size:12px;color:var(--mute);margin-top:4px}
 
 /* search */
-.search{position:relative;flex:0 1 340px;min-width:220px;margin:0}
-.search input{width:100%;min-width:0;background:var(--panel);border:1px solid var(--rule-2);color:var(--ink);border-radius:10px;padding:9px 36px 9px 36px;font-size:14px;font-family:var(--sans);line-height:1.3}
+.search{position:relative;flex:0 1 430px;min-width:240px;margin:0}
+.search input{width:100%;min-width:0;background:var(--panel);border:1px solid var(--rule-2);color:var(--ink);border-radius:10px;padding:9px 36px;font-size:14px;font-family:var(--sans);line-height:1.3}
 .search input::placeholder{color:var(--dim)}
 .search input:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 3px var(--amber-dim)}
 .search input::-webkit-search-cancel-button{display:none}
@@ -92,426 +106,334 @@ a{color:inherit} button{font:inherit;cursor:pointer}
 .search button.clear{position:absolute;right:6px;top:50%;width:26px;height:26px;margin-top:-13px;display:none;align-items:center;justify-content:center;background:var(--panel-2);border:1px solid var(--rule-2);color:var(--mute);border-radius:50%;padding:0;font-size:16px;line-height:1}
 .search button.clear:hover{color:var(--ink);border-color:var(--amber)}
 .search button.clear.show{display:flex}
+.ftog{display:none}
 
-/* layout */
-.layout{display:grid;grid-template-columns:260px 1fr;gap:26px;margin-top:18px;align-items:start}
+/* ---------- the readout: what the current view adds up to ---------- */
+.readout{display:flex;align-items:center;gap:8px 16px;padding:8px 8px 8px 16px;border:1px solid var(--rule);border-radius:10px;
+  background:linear-gradient(90deg,rgba(0,227,123,.09),rgba(0,227,123,.025) 55%,transparent);font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+.ro{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.readout .tools{flex:none;display:flex;align-items:center;gap:2px}
+.tb{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid transparent;color:var(--mute);border-radius:6px;padding:6px 9px;font-family:var(--mono);font-size:12px}
+.tb:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.tb svg{width:14px;height:14px;flex:none}
+.tb.copy.done{color:var(--amber)}
+.readout h2{font-family:var(--mono);font-weight:600;font-size:14px;color:var(--ink);margin:0;min-width:0}
+.readout h2::before{content:"▸ ";color:var(--amber)}
+.readout h2 em{font-style:normal;color:var(--amber)}
+.readout b{color:var(--ink);font-weight:600}
+.readout .unhub{background:transparent;border:1px solid var(--rule-2);border-radius:999px;padding:1px 9px;font:12px var(--mono);color:var(--mute);margin-left:8px}
+.readout .unhub:hover{color:var(--ink);border-color:var(--mute)}
+.readout .prep{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 16px}
+.readout .prep a{color:var(--amber);font-weight:600;text-decoration:none;white-space:nowrap}
+.readout .prep a:hover{text-decoration:underline;text-underline-offset:3px}
+.readout .prep small{color:var(--mute);font-weight:400;font-size:11px}
+
+/* ---------- layout: the area rail beside the board ---------- */
+.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:20px;margin-top:12px;align-items:start}
 .layout>*{min-width:0}
-/* The list is taller than most screens, so the pinned panel scrolls inside itself instead of
-   running off the bottom with the last areas out of reach. */
-.areas{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:none;padding-right:4px}
-.areas::-webkit-scrollbar{display:none}
-/* The last few areas wait behind "Show more"; the scrollbar only shows once the list is opened up. */
-.areas.open{scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
-.areas.open::-webkit-scrollbar{display:block;width:6px}
-.areas.open::-webkit-scrollbar-thumb{background:var(--rule-2);border-radius:3px}
-.areas:not(.open) .area-list li.extra{display:none}
-.areas .more-areas{justify-content:flex-start;gap:6px;color:var(--amber);font-family:var(--mono);font-size:12px;margin-top:2px}
-.areas .more-areas:hover{color:var(--amber-2);background:var(--panel)}
-.areas h2{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
-.area-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.areas button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;background:transparent;border:1px solid transparent;color:var(--mute);padding:8px 10px;border-radius:6px;font-size:14px;font-weight:500;line-height:1.25}
+.areas{position:sticky;top:10px;max-height:calc(100vh - var(--dock-h) - 20px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent;padding-right:2px}
+.areas h2{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin:4px 0 6px 10px}
+.area-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.areas button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:transparent;border:1px solid transparent;color:var(--mute);padding:5px 10px;border-radius:6px;font-size:13.5px;font-weight:500;line-height:1.3;text-align:left;white-space:nowrap}
+.areas button span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.areas button i{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--dim);flex:none}
 .areas button:hover{color:var(--ink);background:var(--panel)}
-.areas button[aria-pressed="true"]{color:var(--ink);background:var(--amber-dim);border-color:rgba(245,165,36,.35)}
-.areas button i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--dim);flex:none}
+.areas button[aria-pressed="true"]{color:var(--ink);background:var(--amber-dim);border-color:rgba(0,227,123,.4)}
 .areas button[aria-pressed="true"] i{color:var(--amber)}
-/* A featured card is a paid placement. It says so in words, not only in colour. */
-.row.feat{border-color:rgba(var(--feat-rgb),.45);box-shadow:inset 3px 0 0 var(--feat),0 0 22px rgba(var(--feat-rgb),.08)}
-.row.feat .co .emp{color:var(--feat)}
-.row.feat .apply{background:var(--feat);box-shadow:0 0 24px rgba(var(--feat-rgb),.3)}
-.row.feat .apply:hover{background:var(--feat-2)}
-.chip.feat{color:#1A1200;background:var(--feat);border-color:var(--feat);font-weight:700;letter-spacing:.04em}
 
-/* filters */
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px}
-.filters label{display:flex;flex-direction:column;gap:4px;min-width:0;font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.04em}
-.filters>label{flex:1 1 140px}
-.filters select{font:inherit;font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--rule-2);border-radius:6px;padding:8px 10px;width:100%;min-width:0;text-overflow:ellipsis}
-/* Row two of the panel: three switches, then the sort and the two actions as plain text. */
-.filters .frow{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.filters .toggle{position:relative;flex-direction:row;align-items:center;gap:9px;font-family:var(--sans);font-size:13.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--rule-2);border-radius:999px;padding:6px 14px 6px 7px;letter-spacing:0;cursor:pointer;user-select:none}
-.filters .toggle input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-.filters .toggle .sw{position:relative;flex:none;width:32px;height:18px;border-radius:999px;background:var(--rule-2);transition:background .15s}
-.filters .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
-.filters .toggle input:checked~.sw{background:var(--amber)}
-.filters .toggle input:checked~.sw::after{transform:translateX(14px);background:#04120B}
-.filters .toggle:has(input:checked){border-color:rgba(0,227,123,.6)}
-.filters .toggle:has(input:focus-visible){outline:2px solid var(--amber);outline-offset:2px}
-.filters .toggle:hover{border-color:var(--rule-2);background:#1A2520}
-.filters .tools{margin-left:auto;display:flex;align-items:center;gap:2px}
-.filters .tools .tb{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid transparent;color:var(--mute);border-radius:6px;padding:7px 10px;font-family:var(--mono);font-size:12px;cursor:pointer}
-.filters .tools .tb:hover{color:var(--ink);background:rgba(255,255,255,.04)}
-.filters .tools svg{width:14px;height:14px;flex:none}
-.filters .tools .copy.done{color:var(--amber)}
-.filters .tools .sortw{position:relative;display:inline-flex;align-items:center;color:var(--mute)}
-.filters .tools .sortw>svg{position:absolute;left:10px;pointer-events:none}
-.filters .tools .sortw::after{content:"";position:absolute;right:9px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;opacity:.7}
-.filters .tools select{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid transparent;color:var(--mute);border-radius:6px;padding:7px 24px 7px 30px;font-family:var(--mono);font-size:12px;min-width:0;max-width:none;cursor:pointer}
-.filters .tools .sortw:hover,.filters .tools .sortw:hover select,.filters .tools select:focus-visible{color:var(--ink)}
-.filters .tools select:hover{background:rgba(255,255,255,.04)}
-
-/* filter toggle, phones only */
+/* ---------- filters: one quiet row over the columns ---------- */
 .fbar{display:none}
-.fbar button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--rule-2);color:var(--ink);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:13px;font-weight:600}
-.fbar button i{font-style:normal;color:var(--dim);font-size:12px}
-.fbar button .on{color:var(--amber)}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.filters .fl{display:flex;flex:1 1 0;min-width:96px;max-width:180px}
+.filters .fl>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.filters select{font:13.5px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:7px;padding:6px 8px;width:100%;min-width:0;text-overflow:ellipsis}
+.filters select.on{border-color:rgba(0,227,123,.6);background:var(--amber-dim)}
+.filters .toggle{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);background:transparent;border:1px solid var(--rule-2);border-radius:999px;padding:5px 12px;cursor:pointer;user-select:none;white-space:nowrap}
+.filters .toggle .sw{display:none}
+.filters .toggle:has(input:checked){background:var(--amber-dim)}
+.filters .toggle input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.filters .toggle .sw{position:relative;flex:none;width:26px;height:15px;border-radius:999px;background:var(--rule-2);transition:background .15s}
+.filters .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
+.filters .toggle input:checked~.sw{background:var(--amber)}
+.filters .toggle input:checked~.sw::after{transform:translateX(11px);background:#04120B}
+.filters .toggle:has(input:checked){border-color:rgba(0,227,123,.6);color:var(--ink)}
+.filters .toggle:has(input:focus-visible){outline:2px solid var(--amber);outline-offset:2px}
+.filters .toggle:hover{color:var(--ink)}
+.filters .tools{margin-left:auto;display:flex;align-items:center;gap:2px}
+/* The sort menu is for phones, where there are no column headings to click. */
+.sortw{display:none;position:relative;align-items:center;color:var(--mute)}
+.sortw>svg{position:absolute;left:10px;width:14px;height:14px;pointer-events:none}
+.sortw select{appearance:none;-webkit-appearance:none;background:var(--panel);border:1px solid var(--rule-2);color:var(--ink);border-radius:7px;padding:7px 12px 7px 30px;font-family:var(--mono);font-size:12px;max-width:none}
 
-.resultbar{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;margin:10px 0 8px}
-.resultbar h2{font-family:var(--mono);font-weight:600;font-size:16px;margin:0}
-.resultbar h2 em{font-style:normal;color:var(--amber)}
-.resultbar .note{font-family:var(--mono);font-size:12px;color:var(--mute);margin-left:auto}
-.chip.lang{color:var(--lang);border-color:rgba(var(--lang-rgb),.4);background:rgba(var(--lang-rgb),.09)}
+/* ---------- the board ---------- */
+.cols,.rh{display:grid;grid-template-columns:var(--cols);gap:0 12px;align-items:center;padding:0 12px}
+.cols{position:sticky;top:0;z-index:5;height:32px;background:var(--bg);border-bottom:1px solid var(--rule-2);font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.cols button{height:100%;background:transparent;border:0;padding:0;text-align:left;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+.cols button:hover{color:var(--ink)}
+.cols button[aria-pressed="true"]{color:var(--amber)}
+.cols button[aria-pressed="true"]::after{content:" ↓"}
+.cols button.asc[aria-pressed="true"]::after{content:" ↑"}
+.cols .r{text-align:right;justify-self:end;white-space:nowrap}
+.rows{display:flex;flex-direction:column}
+.item{position:relative;border-bottom:1px solid var(--rule)}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:transparent}
+.item.open{background:var(--panel)}
+.item.open::before{background:var(--amber)}
+/* A featured listing is a paid placement. It says so in words, not only in colour. */
+.item.feat::before{width:3px;background:var(--feat)}
+.rh{width:100%;min-height:44px;background:transparent;border:0;text-align:left;color:var(--ink)}
+.rh:hover{background:var(--panel)}
+.rh:focus-visible{outline-offset:-2px}
+.c-role{display:flex;align-items:center;gap:7px;min-width:0}
+.c-role b{font-weight:600;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.item.open .c-role b{white-space:normal}
+.c-emp{font:12.5px var(--mono);color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.feat .c-emp{color:var(--feat)}
+.c-where{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-term{font:12px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-pay{font:12.5px var(--mono);color:var(--amber-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-age{font:12px var(--mono);color:var(--dim);text-align:right;white-space:nowrap}
+.c-age.fresh{color:var(--amber-2)}
+.c-meta{display:none}
+.nil{color:var(--rule-2)}
+.chev{width:14px;height:14px;color:var(--dim);transition:transform .15s}
+.item.open .chev{transform:rotate(90deg);color:var(--amber)}
+.tag{flex:none;font:600 10px var(--mono);letter-spacing:.05em;text-transform:uppercase;line-height:1.5;padding:1px 6px;border-radius:4px;border:1px solid var(--rule-2);color:var(--mute);white-space:nowrap}
+.tag.feat{background:var(--feat);border-color:var(--feat);color:#1A1200}
+.tag.close{color:var(--close);border-color:rgba(var(--close-rgb),.5)}
+.tag.lang{color:var(--lang);border-color:rgba(var(--lang-rgb),.45);text-transform:none;letter-spacing:0}
+.tag.flag{color:#F58B8B;border-color:rgba(245,139,139,.45)}
+.tag.job{background:var(--amber);border-color:var(--amber);color:#04120B}
 
-
-/* The way into the insights page: a pill beside the subtitle, the first thing after the title. */
-.paybtn{display:inline-flex;align-items:center;gap:7px;background:var(--amber-dim);border:1px solid rgba(0,227,123,.45);color:var(--ink);border-radius:999px;padding:4px 12px 4px 9px;font-family:var(--mono);font-size:12px;cursor:pointer;box-shadow:0 0 16px rgba(0,227,123,.12)}
-.paybtn[hidden]{display:none}
-a.paybtn{text-decoration:none}
-.paybtn svg{width:15px;height:15px;color:var(--amber);flex:none}
-.paybtn .new{color:#04120B;background:var(--amber);border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1.5;box-shadow:0 0 10px var(--amber-glow)}
-.paybtn small{color:var(--mute);font-size:11px}
-.paybtn:hover,.paybtn:focus-visible{border-color:var(--amber);box-shadow:0 0 22px rgba(0,227,123,.3)}
-
-@media (max-width:900px){
-  .paybtn{min-height:40px;padding:6px 14px 6px 10px;font-size:12.5px}
-  .resultbar .note{margin-left:0;flex:1 1 100%}
-}
-@media (max-width:560px){
-  /* on a small phone the two actions keep their icons and tooltips, not their words */
-  .filters .tools .tb .t{display:none}
-  .filters .tools .tb{padding:7px 13px}
-}
-/* Help for a tech area, as one slim row of links under its header: the area's guide and
-   its portfolio projects on BuildersBench. The longer pitch sits in each link's title. */
-.prep{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.prep[hidden]{display:none}
-.prep .lab{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
-.prep a{--c:var(--amber);--c-rgb:0,227,123;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid rgba(var(--c-rgb),.35);background:rgba(var(--c-rgb),.06);border-radius:999px;padding:6px 14px 6px 11px}
-.prep a svg{width:15px;height:15px;flex:none;color:var(--c)}
-.prep a small{font-family:var(--mono);font-size:11px;color:var(--mute)}
-.prep a:hover{border-color:var(--c);background:rgba(var(--c-rgb),.14)}
-/* Hackathons and events: one pill in the Get ready row. It opens a short list under the row;
-   nothing about an event sits above the listings until a visitor asks for it. */
-.prep button.e{--c:var(--event);--c-rgb:var(--event-rgb);display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink);border:1px solid rgba(var(--c-rgb),.35);background:rgba(var(--c-rgb),.06);border-radius:999px;padding:6px 12px 6px 11px}
-.prep button.e svg{width:15px;height:15px;flex:none;color:var(--c)}
-.prep button.e small{font-family:var(--mono);font-size:11px;color:var(--mute)}
-.prep button.e i{font-style:normal;font-size:10px;color:var(--mute);transition:transform .15s}
-.prep button.e[aria-expanded="true"]{border-color:var(--c);background:rgba(var(--c-rgb),.14)}
-.prep button.e[aria-expanded="true"] i{transform:rotate(180deg)}
-.prep button.e:hover{border-color:var(--c);background:rgba(var(--c-rgb),.14)}
-.events{display:grid;gap:12px;margin:-4px 0 16px;padding:4px 0 4px 14px;border-left:2px solid rgba(var(--event-rgb),.5)}
-.events[hidden]{display:none}
-.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;align-items:baseline}
-.ev h4{margin:0;font-size:14px;font-weight:600;line-height:1.4}
-.ev h4 span{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--mute);margin-left:8px;white-space:nowrap}
-.ev p{grid-column:1;margin:0;font-size:12.5px;color:var(--dim)}
-.ev-act{grid-column:2;grid-row:1;display:flex;gap:14px;align-items:baseline;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
-.ev-go{color:var(--event);font-weight:600;text-decoration:none}
-.ev-go:hover{text-decoration:underline}
-.ev-more{color:var(--mute)}
-.ev-more:hover{color:var(--event)}
-@media (max-width:900px){.prep button.e{min-height:44px;padding:6px 14px}}
-@media (max-width:560px){.ev{grid-template-columns:minmax(0,1fr)}.ev h4 span{display:block;margin:0;white-space:normal}.ev-act{grid-column:1;grid-row:auto;margin-top:4px}.ev-act a{padding:10px 0;margin:-6px 0}}
-
-/* rows */
-.rows{display:flex;flex-direction:column;gap:8px;isolation:isolate}
-.row{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:start}
-.row:hover{border-color:var(--rule-2)}
-.row .main{min-width:0}
-.row .co{font-family:var(--mono);font-size:12px;color:var(--amber);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.row .co .emp{font-size:13.5px;font-weight:600;letter-spacing:-.005em}
-.row .co time{color:var(--dim)}
-.row .co time.fresh{color:var(--amber-2)}
-.row .co time.stale{color:#8A7A55}
-.row .co .loc{color:var(--mute)}
-.row .srcline{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:8px}
-.row .srcline a{color:var(--mute)}
-.row h3{margin:4px 0 6px;font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+/* an opened listing */
+.det{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:8px 28px;padding:2px 14px 18px}
+.det .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .chip{font-family:var(--mono);font-size:11.5px;padding:3px 8px;border-radius:5px;background:var(--panel-2);border:1px solid var(--rule-2);color:var(--mute)}
 .chip.term{color:var(--ink)}
-.chip.pay{color:var(--amber-2);border-color:rgba(245,165,36,.4);background:var(--amber-dim)}
+.chip.pay{color:var(--amber-2);border-color:rgba(0,227,123,.4);background:var(--amber-dim)}
 .chip.flag{color:#F58B8B;border-color:rgba(245,139,139,.35);background:rgba(245,139,139,.08)}
 .chip.mode{color:#8FD3A8;border-color:rgba(143,211,168,.35);background:rgba(143,211,168,.08)}
-.chip.job{color:#04121A;background:var(--amber);border-color:var(--amber);font-weight:700}
-.row p{margin:0;font-size:14px;color:var(--mute);max-width:80ch}
-.majors{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip.lang{color:var(--lang);border-color:rgba(var(--lang-rgb),.4);background:rgba(var(--lang-rgb),.09)}
+.chip.close{color:var(--close);border-color:rgba(var(--close-rgb),.4);background:rgba(var(--close-rgb),.08)}
+.det p.snip{margin:0 0 10px;font-size:14px;color:var(--mute);max-width:80ch}
+.det h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:12px 0 6px;font-weight:600}
+.det ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px;max-width:80ch}
+.det li{margin:3px 0}
+.majors{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .majors button{font-family:var(--mono);font-size:11.5px;padding:3px 8px;border-radius:5px;background:transparent;border:1px dashed var(--rule-2);color:var(--mute)}
 .majors button:hover{color:var(--amber);border-color:var(--amber);border-style:solid}
-.row .side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:150px}
-.apply{background:var(--amber);color:#1A1200;text-decoration:none;font-family:var(--mono);font-weight:600;font-size:13px;padding:10px 16px;border-radius:7px;text-align:center}
-.apply:hover{background:var(--amber-2)}
-.dest{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-2px}
-.row:hover .dest{color:var(--mute)}
+.locs{display:flex;flex-wrap:wrap;gap:6px}
+.locs a{text-decoration:none;background:var(--panel-2);border:1px solid var(--rule-2);border-radius:6px;padding:6px 10px;font-size:13px;color:var(--ink);display:inline-flex;gap:8px;align-items:center}
+.locs a span{font-family:var(--mono);font-size:11px;color:var(--amber)}
+.det .src{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:12px}
+.det .src a{color:var(--mute)}
+.det .side{display:flex;flex-direction:column;gap:8px;align-self:start;padding-top:4px}
+.apply{background:var(--amber);color:#04120B;text-decoration:none;font-family:var(--mono);font-weight:700;font-size:13px;padding:10px 16px;border-radius:9px;text-align:center;box-shadow:var(--glow)}
+.apply:hover{background:var(--amber-2);box-shadow:0 0 30px rgba(0,227,123,.42)}
+.item.feat .apply{background:var(--feat);color:#1A1200;box-shadow:0 0 24px rgba(var(--feat-rgb),.3)}
+.item.feat .apply:hover{background:var(--feat-2)}
+.dest{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-2px}
 .plan{font-family:var(--mono);font-size:11.5px;color:var(--mute);text-align:center;text-decoration:none}
 .plan:hover{color:var(--amber);text-decoration:underline;text-underline-offset:3px}
-.more{background:transparent;border:1px solid var(--rule-2);color:var(--mute);border-radius:7px;padding:9px 12px;font-family:var(--mono);font-size:12px}
-.more:hover,.more[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
-.details{display:none;grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12px;margin-top:4px;font-size:14px}
-.details.open{display:block}
-.details h4{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:10px 0 6px;font-weight:600}
-.details h4:first-child{margin-top:0}
-.details ul{margin:0;padding-left:18px;color:var(--mute)}
-.details li{margin:3px 0}
-.locs{display:flex;flex-wrap:wrap;gap:6px}
-.locs a{text-decoration:none;background:var(--panel-2);border:1px solid var(--rule-2);border-radius:6px;padding:7px 11px;font-size:13px;color:var(--ink);display:inline-flex;gap:8px;align-items:center}
-.locs a span{font-family:var(--mono);font-size:11px;color:var(--amber)}
-.details .src{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:10px}
-.details .src a{color:var(--mute)}
 
-.empty{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:40px;text-align:center}
-.empty h3{margin:0 0 6px;font-size:20px}
+/* a search that names an event points to it, so "hackathon" never comes back empty-handed */
+.evnote{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:10px 14px;border-bottom:1px solid var(--rule);background:rgba(var(--event-rgb),.06);font-size:13.5px;color:var(--mute)}
+.evnote b{color:var(--event);font-weight:600}
+.evnote button{background:transparent;border:0;padding:0;font:600 12.5px var(--mono);color:var(--event)}
+.evnote button:hover{text-decoration:underline;text-underline-offset:3px}
+
+.empty{border-bottom:1px solid var(--rule);padding:40px 14px;text-align:center}
+.empty h3{margin:0 0 6px;font-size:19px}
 .empty p{color:var(--mute);margin:0 0 14px}
-.empty button,.loadmore{background:transparent;border:1px solid var(--amber);color:var(--amber);border-radius:7px;padding:11px 20px;font-family:var(--mono);font-size:13px;font-weight:600}
-.loadmore{align-self:center;margin-top:10px}
+.empty button{background:transparent;border:1px solid var(--amber);color:var(--amber);border-radius:7px;padding:10px 18px;font-family:var(--mono);font-size:13px;font-weight:600}
+.empty button:hover{background:var(--amber);color:#04120B}
+/* The email-list invite: one row's width, set into the list after the first few listings. */
+.join{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0;padding:14px 16px;border:1px dashed rgba(0,227,123,.45);border-radius:10px;background:var(--amber-dim)}
+.join p{margin:0;flex:1 1 260px;font-size:15px;font-weight:600}
+.join p small{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:2px}
+.join a{font-family:var(--mono);font-size:13px;font-weight:700;color:#04120B;background:var(--amber);border-radius:9px;padding:10px 16px;text-decoration:none;white-space:nowrap;box-shadow:var(--glow)}
+.join a:hover{background:var(--amber-2)}
 /* page numbers under the list */
-.pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:14px 0 4px}
+.pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:16px 0 4px}
 .pager .pg{min-width:38px;height:38px;padding:0 10px;background:var(--panel);border:1px solid var(--rule-2);color:var(--ink);border-radius:8px;font-family:var(--mono);font-size:13px}
 .pager .pg:hover:not(:disabled):not([aria-current]){border-color:var(--amber)}
 .pager .pg[aria-current="page"]{background:var(--amber);border-color:var(--amber);color:#04120B;font-weight:700;cursor:default}
 .pager .pg:disabled{opacity:.35;cursor:default}
 .pager .step{padding:0 14px}
 .pager .gap{color:var(--dim);font-family:var(--mono);padding:0 2px}
-@media (max-width:900px){.pager .pg{min-width:44px;height:44px}.pager{gap:5px}}
-@media (max-width:900px){.areas:not(.open) .area-list li.extra{display:list-item}.area-list .more-li{display:none}}
-@media (max-width:560px){.pager .step{padding:0 10px}.pager .w{display:none}}
-@media (max-width:340px){.pager{gap:4px}.pager .pg{min-width:40px;padding:0 6px}.pager .step{padding:0 8px}}
-.empty button:hover,.loadmore:hover{background:var(--amber);color:#1A1200}
 
-.foot{margin-top:40px;border-top:1px solid var(--rule);padding-top:16px;font-family:var(--mono);font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot{margin-top:30px;border-top:1px solid var(--rule);padding-top:14px;font-family:var(--mono);font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .foot a{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
-.foot a:hover{color:var(--accent)}
-/* The email-list invite: one card's width, set into the list after the first few listings. */
-.join{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border:1px dashed rgba(0,227,123,.45);border-radius:12px;background:var(--amber-dim)}
-.join p{margin:0;flex:1 1 260px;font-size:15px;font-weight:600}
-.join p small{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:2px}
-.join a{font-family:var(--mono);font-size:13px;font-weight:700;color:#04120B;background:var(--amber);border-radius:9px;padding:10px 16px;text-decoration:none;white-space:nowrap;box-shadow:var(--glow)}
-.join a:hover{background:var(--amber-2)}
-/* a thumb-sized hit area for the footer links without moving the line they sit on */
-@media (max-width:900px){.foot a{display:inline-block;padding:12px 0;margin:-12px 0}}
-@media (max-width:900px){.join a{flex:1 1 100%;text-align:center;min-height:50px;line-height:30px}}
+.foot a:hover{color:var(--amber)}
 
+/* ---------- the dock: everything that is not a listing ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--dock-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
+  background:rgba(11,17,14,.96);border-top:1px solid var(--rule-2);font-family:var(--mono);font-size:12px}
+.dock-in{display:flex;height:100%;max-width:1320px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+.seg{display:flex;align-items:center;gap:10px;min-width:0;padding:0 16px;background:transparent;border:0;border-right:1px solid var(--rule);color:var(--mute);white-space:nowrap;text-decoration:none;flex:none}
+.seg:first-child{padding-left:0}
+.seg[hidden]{display:none}
+.seg .k{flex:none;font-weight:600;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.seg .v{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.seg .badge{flex:none;font-weight:700;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(0,227,123,.5);border-radius:4px;padding:1px 5px}
+.seg svg{display:none;width:20px;height:20px}
+.seg.board .k{background:var(--amber);color:#04120B;padding:3px 7px;border-radius:3px}
+.seg.ins .k{color:var(--amber)}
+.seg.ready{flex:0 1 auto}
+.seg.ready .k{color:var(--event)}
+.seg.ask{margin-left:auto;border-right:0;border-left:1px solid var(--rule);padding-right:0}
+.seg.ask .k{color:var(--amber)}
+button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
+.seg[aria-expanded="true"]{color:var(--ink);background:var(--panel-2)}
+
+/* the two panels the dock opens, rising from it */
+.sheet{position:fixed;left:0;right:0;bottom:calc(var(--dock-h) + env(safe-area-inset-bottom,0px));z-index:39;max-height:min(70vh,640px);overflow:auto;overscroll-behavior:contain;
+  background:var(--panel);border-top:1px solid var(--rule-2);box-shadow:0 -26px 60px rgba(0,0,0,.6)}
+.sheet[hidden]{display:none}
+.sheet-in{max-width:1320px;margin:0 auto;padding:14px 24px 20px;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.sheet-h h2{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0}
+.sheet-h small{font:12px var(--mono);color:var(--dim);margin-left:10px;text-transform:none;letter-spacing:0}
+.x{flex:none;background:transparent;border:1px solid var(--rule-2);border-radius:6px;width:30px;height:30px;color:var(--mute);font-size:17px;line-height:1}
+.x:hover{color:var(--ink);border-color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font:600 21px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--mute)}
+.bars{display:grid;gap:4px;margin:16px 0 12px}
+.bars h3{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+.bar{display:grid;grid-template-columns:230px minmax(0,1fr) 64px;gap:14px;align-items:center;width:100%;background:transparent;border:0;border-radius:6px;padding:4px 6px;margin:0 -6px;text-align:left;font-size:13px;color:var(--mute)}
+.bar:hover{background:var(--panel-2);color:var(--ink)}
+.bar .t{display:block;height:8px;border-radius:2px;background:var(--panel-2)}
+.bar .t i{display:block;height:100%;width:0;border-radius:2px;background:var(--amber);opacity:.85}
+.bar b{font:12.5px var(--mono);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.sheet .more{font:600 12.5px var(--mono);color:var(--amber);text-decoration:none}
+.sheet .more:hover{text-decoration:underline;text-underline-offset:3px}
+.sheet .note{font-size:12.5px;color:var(--dim);margin:10px 0 0}
+.rr{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:2px 18px;align-items:baseline;padding:10px 0;border-top:1px solid var(--rule)}
+.rr .k{font:600 12.5px var(--mono);color:var(--ink)}
+.rr.ev .k{color:var(--event)}
+.rr .d{font-size:13.5px;color:var(--mute);min-width:0}
+.rr .d b{color:var(--ink);font-weight:600}
+.rr .d small{display:block;font-size:12.5px;color:var(--dim);margin-top:2px}
+.rr .go{display:flex;gap:16px;font:600 12.5px var(--mono);white-space:nowrap}
+.rr .go a{color:var(--amber);text-decoration:none}
+.rr.ev .go a{color:var(--event)}
+.rr .go a.sub{color:var(--mute);font-weight:400}
+.rr .go a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- tablet and phone: the board stacks ---------- */
 @media (max-width:900px){
-  .wrap{padding:18px 14px 48px;
-    padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));
-    padding-bottom:max(48px,env(safe-area-inset-bottom))}
-  .head{align-items:flex-start}
-  /* the title wraps to two lines here, so hold the mark against the first one */
-  .title{gap:11px;align-items:flex-start}
-  .mark{width:46px;height:46px;margin:-4px 0 0 -4px}
-  .head-side{flex:1 1 100%;align-items:stretch}
-  /* sized so the title still fits beside the larger mark on one line, cursor and all */
-  .head h1{font-size:clamp(19px,5.2vw,28px)}
-  .stats{display:none}
-  .search{flex:1 1 100%;min-width:0}
-  .layout{grid-template-columns:1fr;gap:16px}
-  .areas{position:static;max-height:none;overflow:visible;padding-right:0}
-  .prep .lab{flex:1 1 100%}
-  .prep a{flex:1 1 100%;min-height:44px;border-radius:10px}
-  .prep a small{margin-left:auto}
-  .area-list{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;scrollbar-width:thin}
-  .area-list li{flex:none}
-  .areas button{white-space:nowrap;border-color:var(--rule);background:var(--panel);font-size:13px}
-  .fbar{display:block;margin-top:10px}
-  .filters{margin-top:8px}
-  .filters.collapsed{display:none}
-  .filters label{flex:1 1 calc(50% - 4px)}
-  .filters select{min-width:0;width:100%;max-width:none}
-  .filters .toggle{flex:1 1 auto;justify-content:flex-start;white-space:nowrap;padding:8px 14px 8px 7px}
-  .filters .tools{flex:1 1 100%;margin-left:0;justify-content:space-between}
-  .filters .tools .tb{white-space:nowrap}
-  .row{grid-template-columns:1fr}
-  .row .side{flex-direction:row;flex-wrap:wrap}
-  .row .side .apply{flex:1}
-  .row .side .dest{order:3;flex-basis:100%;font-size:12.5px;text-align:left;margin-top:2px}
-  .row .side .plan{order:4;flex-basis:100%;font-size:12.5px;min-height:44px;display:flex;align-items:center}
-
-  /* --- touch targets: every control clears the 44px minimum --- */
-  .areas button{min-height:44px;padding:9px 12px}
-  .filters select,.filters .toggle{min-height:46px}
-  .filters .tools .tb,.filters .tools select{min-height:44px}
-  .filters select{padding:11px 12px}
-  #filter-toggle{min-height:50px}
-  .search input{min-height:46px;font-size:16px}
-  .search button.clear{width:32px;height:32px;margin-top:-16px}
-  .majors button{min-height:44px;padding:9px 12px}
-  .row .side .apply{min-height:50px;display:flex;align-items:center;justify-content:center;padding:12px 16px}
-  .more{min-height:50px;padding:12px 16px}
-  .locs a{min-height:44px}
-  .loadmore,.empty button{min-height:50px;width:100%}
-
-  /* --- small text is hard to read at arm's length --- */
-  .chip{font-size:12.5px;padding:4px 9px}
-  .majors button{font-size:12.5px}
-  .row p{font-size:15px;line-height:1.55}
-  .row h3{font-size:19px}
-  .row .co{font-size:12.5px}
-  .details{font-size:15px}
-  .details li{margin:6px 0}
-  .resultbar .note,.row .srcline,.details .src{font-size:12px}
-  .row .srcline a,.details .src a{display:inline-block;min-height:44px;line-height:44px;padding:0 2px}
-
-  /* --- the area strip scrolls sideways, so show that it does --- */
-  .area-list{-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
-    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
-    mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
-    padding-right:28px}
-  .area-list li{scroll-snap-align:start}
-
-  /* --- keep filters reachable once the list is scrolling --- */
-  .fbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;
-    box-shadow:0 8px 10px -8px rgba(0,0,0,.75)}
-  .filters{position:sticky;top:58px;z-index:19;background:var(--bg)}
-  .row{padding:16px 15px}
-}
-
-/* very small phones: give the content every pixel */
-@media (max-width:360px){
-  .wrap{padding-left:max(11px,env(safe-area-inset-left));padding-right:max(11px,env(safe-area-inset-right))}
-  .title{gap:9px}
-  .mark{width:40px;height:40px;margin:-4px 0 0 -4px}
-  .stats{gap:12px}
-  .stats b{font-size:20px}
-  .row .side{flex-wrap:wrap}
-  .row .side .more{flex:1}
-}
-
-/* landscape on a phone: the header should not eat the whole screen */
-@media (max-height:520px) and (orientation:landscape){
-  .wrap{padding-top:12px}
-  .head{padding-bottom:12px}
-  .layout{margin-top:12px}
-}
-
-.row,.filters,.empty{border-radius:12px}
-.row{border-color:#18211D;position:relative;transition:transform .22s cubic-bezier(.2,.7,.3,1),border-color .22s ease,background-color .22s ease,box-shadow .22s ease}
-/* The light: a short bright arc that orbits the card's edge while the pointer is on it,
-   with a blurred twin under it for the glow. Both are a conic gradient on a pseudo-element
-   one ring outside the card; the card's own background stays flat, so text contrast is
-   untouched. The gradient's start angle is a registered custom property, which is what
-   lets it animate smoothly. Pointer-only, so a phone tap never leaves a card stuck lit;
-   the reduced-motion rule above leaves the arc still. */
-@property --orbit{syntax:'<angle>';inherits:false;initial-value:0deg}
-.row::before,.row::after{content:"";position:absolute;inset:-2px;border-radius:inherit;z-index:-1;opacity:0;pointer-events:none;
-  background:conic-gradient(from var(--orbit),transparent 0 62%,rgba(0,227,123,.25) 78%,#00E37B 88%,#B8FFDD 91%,transparent 100%);
-  transition:opacity .3s ease;
-  /* keep only a ring: paint the box, then cut out everything inside the padding */
-  padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-.row::after{inset:-6px;padding:8px;filter:blur(8px)}
-@keyframes orbit{to{--orbit:360deg}}
-@media (hover:hover) and (pointer:fine){
-  .row:hover{border-color:rgba(0,227,123,.22);background:#121B17;transform:translateY(-2px);
-    box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  .row:hover::before,.row:hover::after{opacity:1;animation:orbit 2.6s linear infinite}
-  .row:hover h3{color:#fff}
-  .row:hover .apply{box-shadow:0 0 26px rgba(0,227,123,.42)}
-  .row.feat:hover{border-color:rgba(var(--feat-rgb),.6)}
-  .row.feat:hover .apply{box-shadow:0 0 26px rgba(var(--feat-rgb),.45)}
-}
-/* On a touch screen there is no hover, so a tap on the card itself (not on a link or a
-   button) runs the light around once. The class comes off when the lap ends. */
-.row.lit::before,.row.lit::after{opacity:1;animation:orbit 1.6s linear 1}
-.row:focus-within{border-color:rgba(0,227,123,.45)}
-.apply{border-radius:9px;box-shadow:var(--glow)}
-.apply:hover{box-shadow:0 0 30px rgba(0,227,123,.42)}
-.head h1{font-weight:800;letter-spacing:-.03em;font-family:var(--sans)}
-.head h1 span{color:var(--amber)}
-.apply{color:#04120B;font-weight:700}
-.empty button:hover,.loadmore:hover{color:#04120B}
-.areas button[aria-pressed="true"]{border-color:rgba(0,227,123,.4)}
-
-
-/* ---------- sibling-site banner ---------- */
-.bbar{border-bottom:1px solid var(--rule);background:linear-gradient(180deg,rgba(0,227,123,.07),rgba(0,227,123,0))}
-.bbar a{display:flex;align-items:center;gap:12px;max-width:1280px;margin:0 auto;
-  padding:11px 24px;min-height:48px;text-decoration:none;color:var(--mute);
-  font-family:var(--mono);font-size:12px;letter-spacing:.04em}
-.bbar a:hover{color:var(--ink);background:rgba(0,227,123,.05)}
-.bbar svg{flex:none;color:var(--amber)}
-.bbar .kicker{color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-size:10.5px;flex:none}
-.bbar .name{color:var(--amber);font-weight:600;flex:none}
-.bbar .pitch{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bbar .go{margin-left:auto;flex:none;color:var(--amber);font-weight:600}
-@media (max-width:900px){
-  .bbar a{padding:10px 14px;gap:9px;font-size:12.5px;
-    padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  :root{--dock-h:46px}
+  .wrap{padding:10px 14px 30px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .bbar a{padding:7px 14px;gap:9px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
   .bbar .kicker,.bbar .pitch{display:none}
-  .bbar .go{font-size:12.5px}
+  .readout{padding:6px 6px 6px 12px}
+  .readout .x2,.readout .prep{display:none}
+  .layout{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+  .areas{position:static;max-height:none;overflow:visible;padding-right:0}
+  .areas h2{display:none}
+  .area-list{flex-direction:row;overflow-x:auto;gap:6px;padding:0 28px 4px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+  .area-list::-webkit-scrollbar{display:none}
+  .area-list li{flex:none;scroll-snap-align:start}
+  .areas button{border-color:var(--rule);background:var(--panel);padding:8px 12px;min-height:42px;font-size:13px}
+  .fbar{display:block;margin:4px 0 8px}
+  .fbar button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--rule-2);color:var(--ink);border-radius:8px;padding:11px 14px;min-height:46px;font-family:var(--mono);font-size:13px;font-weight:600}
+  .fbar button i{font-style:normal;color:var(--dim);font-size:12px}
+  .fbar button .on{color:var(--amber)}
+  .filters{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px;margin-bottom:10px}
+  .filters.collapsed{display:none}
+  .filters .fl{flex-direction:column;gap:4px}
+  .filters .fl>span{position:static;width:auto;height:auto;clip:auto;font:11px var(--mono);color:var(--mute);letter-spacing:.04em}
+  .filters select{max-width:none;width:100%;min-height:44px;font-size:14px;padding:9px 10px;background:var(--panel-2)}
+  .filters .fl{max-width:none;flex:1 1 calc(50% - 4px)}
+  .filters .toggle{flex:1 1 auto;min-height:44px;padding:8px 14px 8px 8px;font-size:13.5px;color:var(--ink)}
+  .filters .toggle .sw{display:block}
+  .filters .tools{flex:1 1 100%;margin-left:0;justify-content:space-between}
+  .sortw{display:inline-flex;flex:1 1 100%}
+  .filters .sortw select{min-height:44px;width:100%;font-size:13px;padding-left:32px}
+  .cols{display:none}
+  .rows{border-top:1px solid var(--rule)}
+  .rh{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"role age" "meta meta";gap:3px 12px;padding:11px 12px;min-height:0}
+  .c-role{grid-area:role;flex-wrap:wrap;gap:4px 7px}
+  .c-role b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px}
+  .item.open .c-role b{display:block}
+  .c-age{grid-area:age;align-self:start;padding-top:2px}
+  .c-meta{grid-area:meta;display:block;font:12.5px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c-meta em{font-style:normal;color:var(--amber)}
+  .item.feat .c-meta em{color:var(--feat)}
+  .c-emp,.c-where,.c-term,.c-pay,.chev{display:none}
+  .det{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}
+  .det .side{order:-1;flex-direction:row;flex-wrap:wrap;padding-top:2px}
+  .det .side .apply{flex:1 1 auto;min-height:48px;display:flex;align-items:center;justify-content:center}
+  .det .side .dest{flex-basis:100%;text-align:left;font-size:12px}
+  .det .side .plan{flex-basis:100%;text-align:left;min-height:40px;display:flex;align-items:center;font-size:12.5px}
+  .det p.snip,.det ul{font-size:15px}
+  .det li{margin:6px 0}
+  .majors button{min-height:40px;padding:8px 11px;font-size:12.5px}
+  .locs a{min-height:44px}
+  .det .src a{display:inline-block;min-height:44px;line-height:44px;padding:0 2px}
+  .pager .pg{min-width:44px;height:44px}
+  .pager{gap:5px}
+  .empty button{min-height:48px;width:100%}
+  .join a{flex:1 1 100%;text-align:center;min-height:48px;line-height:28px}
+  .foot a{display:inline-block;padding:12px 0;margin:-12px 0}
+  .seg{padding:0 12px}
+  .seg.ready .v{display:none}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bar{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 58px;gap:10px}
+  .rr{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+  .rr .d{grid-column:1/-1;grid-row:2}
+  .rr .go a{display:inline-block;padding:8px 0;margin:-8px 0}
 }
 
-/* ---------- phone: the list is the product ----------
-   Under 640px the page opens on listings, not furniture: one-row header with the two
-   features as icon buttons, search pinned to the top with the filter button inside it,
-   one count line, and cards that lead with the title and end on a full-width Apply. The
-   description, majors and source line move into each card's Details panel. */
-.ftog{display:none}
-.details .snip{display:none}
-.more.m-only{display:none}
-.resultbar .ru{display:none}
+/* ---------- phone: the list is the product, the dock is a tab bar ---------- */
 @media (max-width:640px){
-  .bbar a{min-height:38px;padding-top:7px;padding-bottom:7px;font-size:11.5px}
-  .bbar .go{font-size:11.5px}
-  .wrap{padding-top:10px}
-
-  /* header: title and the two feature buttons share one row */
-  .head,.head-side{display:contents}
-  .title{flex:none;align-items:center;padding-bottom:10px}
-  .title>div{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0}
+  :root{--dock-h:58px}
+  .bbar a{min-height:34px;padding-top:6px;padding-bottom:6px;font-size:11.5px}
+  .wrap{padding-top:8px}
+  .head{display:block;padding:2px 0 0}
+  .title{padding-bottom:8px}
   .mark{display:none}
-  .head h1{font-size:clamp(17px,5vw,20px);line-height:1.15;min-width:0}
+  .head h1{font-size:clamp(18px,5.2vw,21px);line-height:1.15}
   .head h1::after{display:none}
-  .head .sub{margin-top:0;flex:none;flex-wrap:nowrap;gap:8px}
-  .head .sub>span{display:none}
-  .paybtn{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:12px;box-shadow:none}
-  .paybtn>span,.paybtn .new{display:none}
-  .paybtn svg{width:19px;height:19px}
-
+  .head .sub{display:none}
   /* search: pinned, with the filter button inside it */
-  .search{position:sticky;top:0;z-index:22;background:var(--bg);padding:8px 0;
+  .search{position:sticky;top:0;z-index:22;background:var(--bg);padding:6px 0 8px;min-width:0;
     box-shadow:-14px 0 0 var(--bg),14px 0 0 var(--bg),0 8px 10px -8px rgba(0,0,0,.75)}
-  .search input{padding-right:96px}
-  .search button.clear{right:52px}
-  .ftog{display:flex;align-items:center;justify-content:center;position:absolute;right:4px;top:50%;width:42px;height:42px;margin-top:-21px;
+  .search input{padding-right:96px;min-height:46px;font-size:16px}
+  .search button.clear{right:52px;width:32px;height:32px;margin-top:-16px}
+  .ftog{display:flex;align-items:center;justify-content:center;position:absolute;right:4px;top:50%;width:42px;height:42px;margin-top:-20px;
     background:var(--panel-2);border:1px solid var(--rule-2);border-radius:9px;color:var(--ink);padding:0}
   .ftog svg{width:19px;height:19px}
   .ftog[aria-expanded="true"]{border-color:var(--amber);color:var(--amber)}
-  .ftog b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--amber);color:#04120B;
-    font-family:var(--mono);font-size:11px;font-weight:700;line-height:18px;text-align:center}
+  .ftog b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--amber);color:#04120B;font-family:var(--mono);font-size:11px;font-weight:700;line-height:18px;text-align:center}
   .ftog b[hidden]{display:none}
   .fbar{display:none}
-  .filters{top:62px}
-
-  /* areas: one short strip, no label, no counts */
-  .layout{margin-top:6px;gap:6px}
-  .areas h2{display:none}
-  .areas button{padding:8px 13px}
+  .filters{position:sticky;top:60px;z-index:19}
+  .readout{font-size:12px;padding:8px 11px}
+  .readout h2{font-size:13px}
+  .layout{margin-top:8px}
   .areas button i{display:none}
-
-  /* one count line */
-  .resultbar{margin:6px 0 10px}
-  .resultbar h2{font-size:14px;min-width:0}
-  .resultbar .note{flex:0 1 auto;margin-left:auto;font-size:12px}
-  .resultbar .rx,.resultbar .rr{display:none}
-  .resultbar .ru{display:inline}
-
-  /* cards: title, then employer and place, then a few tags, then Apply */
-  .row{padding:14px;gap:10px}
-  .row .main{display:flex;flex-direction:column}
-  .row h3{order:-1;margin:0 0 5px;font-size:17px;line-height:1.3}
-  .row .co{gap:2px 8px;font-size:12.5px}
-  .row .co .emp{font-size:13px}
-  .chips{margin:9px 0 0;gap:5px}
-  .chip{font-size:11.5px;padding:3px 8px}
-  .row p,.majors,.row .srcline,.row .side .dest{display:none}
-  .row .side{gap:8px}
-  .row .side .apply{flex:1 1 auto;order:1;min-height:48px}
-  .row .side .more,.row .side .more.m-only{display:block;order:2;flex:0 0 auto;min-height:48px;padding:10px 16px}
-  .row .side .plan{order:3;flex:1 1 100%;min-height:40px;justify-content:flex-start;font-size:12px}
-  .details .snip{display:block;color:var(--mute);margin:0 0 10px;line-height:1.55}
-
-
-  .foot{margin-top:24px}
+  .dock-in{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .seg,.seg:first-child,.seg.ready,.seg.ask{flex:1 1 0;flex-direction:column;justify-content:center;gap:4px;padding:0;border:0;margin:0}
+  .seg .v,.seg .badge{display:none}
+  .seg svg{display:block}
+  .seg .k,.seg.board .k,.seg.ins .k,.seg.ready .k,.seg.ask .k{font-size:10.5px;letter-spacing:.02em;text-transform:none;background:transparent;color:inherit;padding:0}
+  .seg.board{color:var(--amber)}
+  .seg.ready[aria-expanded="true"]{color:var(--event)}
+  .seg.ins[aria-expanded="true"]{color:var(--amber)}
+  .sheet{max-height:calc(100% - 120px)}
+  .sheet-in{padding:14px 16px 18px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .readout .tools .tb .t{display:none}
+  .readout .tools .tb{min-width:40px;min-height:40px;justify-content:center;padding:0}
+  .readout .tail{display:none}
+}
+/* landscape on a phone: the header should not eat the whole screen */
+@media (max-height:520px) and (orientation:landscape){
+  .wrap{padding-top:6px}
+  .head{padding-bottom:6px}
 }
 </style>
 </head>
@@ -553,24 +475,24 @@ a.paybtn{text-decoration:none}
       </span>
       <div>
         <h1>Christian's <span>Opportunity Board</span></h1>
-        <div class="sub"><span>South Florida internships · direct apply links · updated __DATE__</span><a class="paybtn" href="insights.html" title="Intern market insights: pay by area, county and level, who is hiring most, South Florida industries, the skills employers ask for, and how it all changes over time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg><span>Insights</span><b class="new">New!</b></a><a class="paybtn" id="assist" hidden title="Describe what you study, what you can do and where you are, and get up to five matching listings from the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M5.6 18.4l2.1-2.1M12 21v-3M18.4 18.4l-2.1-2.1M21 12h-3M18.4 5.6l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg><span>Ask the assistant</span><b class="new">Beta</b></a></div>
+        <div class="sub">South Florida internships · direct apply links · updated __DATE__</div>
       </div>
     </div>
-    <div class="head-side">
-      <div class="stats">
-        <span><b id="st-open">0</b>listings</span>
-        <span><b id="st-emp">0</b>employers</span>
-        <span><b id="st-areas">0</b>areas</span>
-        <span><b id="st-paid">0</b>list pay</span>
-      </div>
-      <form class="search" role="search">
-        <input id="q" type="search" placeholder="Search company, title, or keyword" autocomplete="off" aria-label="Search listings">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <button type="button" class="clear" id="clearq" aria-label="Clear search">&times;</button>
-        <button type="button" class="ftog" id="ftog" aria-controls="filters" aria-expanded="false" aria-label="Filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><b id="ftog-n" hidden></b></button>
-      </form>
-    </div>
+    <form class="search" role="search">
+      <input id="q" type="search" placeholder="Search company, title, or keyword" autocomplete="off" aria-label="Search listings">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <button type="button" class="clear" id="clearq" aria-label="Clear search">&times;</button>
+      <button type="button" class="ftog" id="ftog" aria-controls="filters" aria-expanded="false" aria-label="Filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><b id="ftog-n" hidden></b></button>
+    </form>
   </header>
+
+  <section class="readout" id="readout">
+    <div class="ro" id="ro" aria-live="polite"></div>
+    <div class="tools">
+      <button class="tb copy" id="copy" type="button" aria-label="Copy a link to this view" title="Copy a link to this view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="t">Copy link</span></button>
+      <button class="tb reset" id="reset" type="button" aria-label="Reset filters" title="Reset filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="t">Reset</span></button>
+    </div>
+  </section>
 
   <div class="layout">
     <aside class="areas" aria-label="Areas">
@@ -582,28 +504,27 @@ a.paybtn{text-decoration:none}
       <div class="fbar"><button type="button" id="filter-toggle" aria-expanded="false" aria-controls="filters"><span>Filters</span><i id="filter-count">show</i></button></div>
 
       <div class="filters" id="filters">
-        <label>County <select id="f-county"><option value="">All counties</option></select></label>
-        <label>Major <select id="f-major"><option value="">All majors</option></select></label>
-        <label>Term <select id="f-term"><option value="">Any term</option></select></label>
-        <label>Level <select id="f-level"><option value="">Any level</option></select></label>
-        <div class="frow">
-          <label class="toggle"><input type="checkbox" id="f-paid"><span class="sw" aria-hidden="true"></span>Pay listed</label>
-          <label class="toggle"><input type="checkbox" id="f-remote"><span class="sw" aria-hidden="true"></span>Remote or hybrid</label>
-          <label class="toggle" title="Postings that mention Spanish, Portuguese, Creole or bilingual skills"><input type="checkbox" id="f-lang"><span class="sw" aria-hidden="true"></span>Bilingual</label>
-          <div class="tools">
-            <span class="sortw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg><select id="f-sort" aria-label="Sort"><option value="new">Sort: Newest</option><option value="pay">Sort: Highest pay</option><option value="co">Sort: Employer A–Z</option><option value="title">Sort: Title A–Z</option></select></span>
-            <button class="tb copy" id="copy" type="button" aria-label="Copy a link to this view" title="Copy a link to this view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="t">Copy link</span></button>
-            <button class="tb reset" id="reset" type="button" aria-label="Reset filters" title="Reset filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="t">Reset</span></button>
-          </div>
+        <label class="fl"><span>County</span><select id="f-county"><option value="">All counties</option></select></label>
+        <label class="fl"><span>Major</span><select id="f-major"><option value="">All majors</option></select></label>
+        <label class="fl"><span>Term</span><select id="f-term"><option value="">Any term</option></select></label>
+        <label class="fl"><span>Level</span><select id="f-level"><option value="">Any level</option></select></label>
+        <label class="toggle"><input type="checkbox" id="f-paid"><span class="sw" aria-hidden="true"></span>Pay listed</label>
+        <label class="toggle"><input type="checkbox" id="f-remote"><span class="sw" aria-hidden="true"></span>Remote or hybrid</label>
+        <label class="toggle" title="Postings that mention Spanish, Portuguese, Creole or bilingual skills"><input type="checkbox" id="f-lang"><span class="sw" aria-hidden="true"></span>Bilingual</label>
+        <div class="tools">
+          <span class="sortw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg><select id="f-sort" aria-label="Sort"><option value="new">Newest</option><option value="pay">Highest pay</option><option value="co">Employer A–Z</option><option value="title">Title A–Z</option></select></span>
         </div>
       </div>
 
-      <div class="resultbar">
-        <h2 id="rtitle">All areas</h2>
-        <div class="note" id="rcount" role="status" aria-live="polite"></div>
+      <div class="cols" id="cols">
+        <button type="button" class="asc" data-sort="title" aria-pressed="false" aria-label="Sort by title, A to Z">Role</button>
+        <button type="button" class="asc" data-sort="co" aria-pressed="false" aria-label="Sort by employer, A to Z">Employer</button>
+        <span>Where</span>
+        <span>Term</span>
+        <button type="button" data-sort="pay" aria-pressed="false" aria-label="Sort by highest pay">Pay</button>
+        <button type="button" class="r" data-sort="new" aria-pressed="true" aria-label="Sort by newest">Posted</button>
+        <span></span>
       </div>
-      <div class="prep" id="prep" hidden></div>
-      <div class="events" id="events" role="region" aria-label="Hackathons and events" hidden></div>
       <div class="rows" id="cards"></div>
     </main>
   </div>
@@ -613,20 +534,31 @@ a.paybtn{text-decoration:none}
   </footer>
 </div>
 
+<section class="sheet" id="sheet-ins" aria-labelledby="sheet-ins-h" hidden></section>
+<section class="sheet" id="sheet-ready" aria-labelledby="sheet-ready-h" hidden></section>
+
+<nav class="dock" aria-label="Board, insights and more">
+  <div class="dock-in">
+    <button type="button" class="seg board" id="seg-board" title="Back to the top of the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="k">Board</span><span class="v" id="seg-board-v"></span></button>
+    <button type="button" class="seg ins" data-sheet="ins" aria-expanded="false" aria-controls="sheet-ins" title="Intern market insights: pay by area, county and level, who is hiring most, South Florida industries, the skills employers ask for"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg><span class="k">Insights</span><span class="v" id="seg-ins-v"></span></button>
+    <button type="button" class="seg ready" data-sheet="ready" aria-expanded="false" aria-controls="sheet-ready" title="Hackathons, free certifications, prompts and portfolio projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="k">Get ready</span><span class="v" id="seg-ready-v"></span></button>
+    <a class="seg ask" id="assist" hidden title="Describe what you study, what you can do and where you are, and get up to five matching listings from the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M5.6 18.4l2.1-2.1M12 21v-3M18.4 18.4l-2.1-2.1M21 12h-3M18.4 5.6l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg><span class="k">Ask</span><span class="v">describe yourself, get five matches</span><span class="badge">Beta</span></a>
+  </div>
+</nav>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
 (function(){
   const DATA = JSON.parse(document.getElementById('data').textContent);
-  const $ = s => document.querySelector(s);
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl = u => /^https?:\/\//i.test(String(u||'')) ? String(u) : '';
-  // The board links out to 163 different employer and ATS domains. Naming the destination
-  // lets someone judge a link before they tap it, rather than trusting a bare "Apply".
+  // The board links out to many employer and ATS domains. Naming the destination lets someone
+  // judge a link before they tap it, rather than trusting a bare "Apply".
   const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch(e){ return ''; } };
   // Job boards and job-ad networks, as opposed to the employer's own careers portal or the
-  // applicant-tracking system it runs (Workday, Greenhouse, iCIMS, SmartRecruiters...). A card
-  // whose Apply opens one of these sorts after every card that applies on the employer's own
+  // applicant-tracking system it runs (Workday, Greenhouse, iCIMS, SmartRecruiters...). A listing
+  // whose Apply opens one of these sorts after every listing that applies on the employer's own
   // site, in every view and under every sort, so a board link only leads a view that has
   // nothing better. Add a domain here to demote it too.
   const JOB_BOARDS = /(^|\.)(indeed\.com|appcast\.io|jobappnetwork\.com|recruitics\.com|jobsync\.io|teamworkonline\.com|linkedin\.com|ziprecruiter\.com|glassdoor\.com|monster\.com|simplyhired\.com|careerbuilder\.com|joinhandshake\.com|dice\.com|snagajob\.com|jooble\.org|talent\.com|lensa\.com|jobcase\.com|adzuna\.com)$/i;
@@ -638,19 +570,20 @@ a.paybtn{text-decoration:none}
     title: `Listing closed or broken: ${d.company} / ${d.title}`.slice(0, 200),
     body: `Employer: ${d.company}\nRole: ${d.title}\nCard: ${d.id}\nApply link: ${d.locs[0].apply}\n\nWhat's wrong (closed, link broken, not an internship, other):\n`,
   }).toString();
-  const PAGE = 20, FEAT_MAX = 3;
+  // Listings are one line each, so a page holds forty of them.
+  const PAGE = 40, FEAT_MAX = 3;
   // The email list lives on a newsletter service (Kit, Beehiiv, Substack...), which handles
   // sending and unsubscribes. Paste its public signup page here and rebuild; while this is
   // empty the invite stays off the page. It links out rather than posting a form, so the
   // page's CSP (form-action 'none') stays as strict as it is.
   const NEWSLETTER_URL = '';
-  // The opportunity assistant (assistant.html, /api/assistant) is a private preview: it is not
-  // linked from the board until this carries its address. Set it to 'assistant.html' and
-  // rebuild to show the pill beside Insights.
+  // The opportunity assistant (assistant.html, /api/assistant). While this carries its address,
+  // the dock shows Ask; set it to '' and rebuild to hide it.
   const ASSISTANT_URL = 'assistant.html';
+  const INSIGHTS_URL = 'insights.html';
   const JOIN_AFTER = 6;
   // The board's 'updated' date, read back from the tagline (the build stamps it there once).
-  const UPDATED = ((document.querySelector('.head .sub > span') || {}).textContent || '').replace(/^.*updated\s*/, '').trim();
+  const UPDATED = ((document.querySelector('.head .sub') || {}).textContent || '').replace(/^.*updated\s*/, '').trim();
   const DEFAULTS = { q:'', area:'', county:'', major:'', term:'', level:'', hub:'', paid:false, remote:false, bi:false, report:false, sort:'new', page:1 };
   const state = Object.assign({}, DEFAULTS);
 
@@ -663,6 +596,19 @@ a.paybtn{text-decoration:none}
     const top = Math.max(...nums.map(n => parseFloat(n.replace(/[$,\s]/g,''))));
     return isFinite(top) ? top * PER_HOUR[unit] : null;
   }
+  // The hourly pay a listing quotes, for the pay figures: the middle of a range, hourly only,
+  // internships only, $8 to $120. hourly_quote in build_data.py mirrors this, so the readout
+  // and the Insights panel agree with the insights page.
+  function hourlyQuote(d){
+    if (d.kind === 'Job' || !/\/hr\b/i.test(d.pay)) return null;
+    const nums = (d.pay.match(/\d[\d,]*\.?\d*/g) || []).map(x => parseFloat(x.replace(/,/g,''))).filter(x => x === x);
+    if (!nums.length) return null;
+    const v = (Math.min(...nums) + Math.max(...nums)) / 2;
+    return v >= 8 && v <= 120 ? v : null;
+  }
+  const MIN_PAY_N = 5;
+  const median = a => { const s = [...a].sort((x,y) => x-y), i = (s.length - 1) / 2, lo = Math.floor(i); return s[lo] + (s[Math.min(lo+1, s.length-1)] - s[lo]) * (i - lo); };
+  const money = v => '$' + (Math.round(v*100) % 100 ? v.toFixed(2) : String(Math.round(v)));
 
   const DAY = 86400000, NOW = Date.now();
   const asDate = s => { const d = new Date(s+'T12:00:00'); return isNaN(d) ? null : d; };
@@ -673,9 +619,11 @@ a.paybtn{text-decoration:none}
     if (days < 365) return Math.round(days/30) + 'mo ago';
     return Math.round(days/365) + 'y ago';
   }
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const shortDay = s => /^\d{4}-\d{2}-\d{2}$/.test(s||'') ? MONTHS[+s.slice(5,7)-1] + ' ' + (+s.slice(8,10)) : '';
 
-  // South Florida industries: which ones a card belongs to is worked out by the build (HUBS in
-  // build_data.py, carried on each card as `hubs`); the page needs only their names.
+  // South Florida industries: which ones a listing belongs to is worked out by the build (HUBS in
+  // build_data.py, carried on each listing as `hubs`); the page needs only their names.
   const HUB_LABELS = __HUBS__;
   const LANG_OK = ['Spanish','Portuguese','Haitian Creole','Bilingual'];
 
@@ -694,12 +642,14 @@ a.paybtn{text-decoration:none}
     d.langNeed = d.lang.length && (d.langNeed === 'required' || d.langNeed === 'plus') ? d.langNeed : '';
     // A placement ends at the end of its last day even if nobody rebuilds the page.
     d.feat = /^\d{4}-\d{2}-\d{2}$/.test(d.featured||'') && NOW < asDate(d.featured).getTime() + DAY/2;
+    d.deadline = /^\d{4}-\d{2}-\d{2}$/.test(d.deadline||'') ? d.deadline : '';
     d.count = Math.max(1, parseInt(d.count,10)||1);
     d.posted = /^\d{4}-\d{2}-\d{2}$/.test(d.posted||'') ? d.posted : '';
     d.rate = hourly(d.pay);
+    d.hq = hourlyQuote(d);
     d.hubs = Array.isArray(d.hubs) ? d.hubs.filter(h => typeof h === 'string') : [];
     // If the first location applies through a job board but another applies on the employer's
-    // own site, lead with that one, so the card's Apply button opens the employer's portal.
+    // own site, lead with that one, so the listing's Apply button opens the employer's portal.
     const own = d.locs.findIndex(l => l.apply && !JOB_BOARDS.test(hostOf(l.apply)));
     if (own > 0 && JOB_BOARDS.test(hostOf(d.locs[0].apply))) d.locs.unshift(...d.locs.splice(own, 1));
     d.dest = hostOf(d.locs[0].apply);
@@ -708,33 +658,42 @@ a.paybtn{text-decoration:none}
     d.days = dt ? Math.max(0, (NOW - dt.getTime()) / DAY) : null;
     d.hay = [d.company, d.title, d.cat, d.kind, d.majors.join(' '), d.locs.map(l=>l.loc).join(' '), d.counties.join(' '), d.term.join(' '), d.level, d.mode, d.pay, d.flag, d.snippet, d.details.join(' '), d.lang.length ? 'bilingual ' + d.lang.join(' ') : ''].join(' ').toLowerCase();
   });
-
+  const BYID = new Map(DATA.map(d => [d.id, d]));
 
   const count = (arr, key) => { const m = new Map(); arr.forEach(x => { const v = x[key]; (Array.isArray(v)?v:[v]).forEach(k => { if(k) m.set(k,(m.get(k)||0)+1); }); }); return m; };
-  const employers = new Set(DATA.map(d => d.company.toLowerCase().replace(/[.,]/g,'').replace(/\s+-\s+.*$/,'')));
+  const empKey = c => c.toLowerCase().replace(/[.,]/g,'').replace(/\s+-\s+.*$/,'');
   const areaCounts = count(DATA,'cat'), majorCounts = count(DATA,'majors'), termCounts = count(DATA,'term'),
         levelCounts = count(DATA,'level'), countyCounts = count(DATA,'counties');
-  $('#st-open').textContent = DATA.length; $('#st-emp').textContent = employers.size;
-  $('#st-areas').textContent = areaCounts.size; $('#st-paid').textContent = DATA.filter(d => d.pay).length;
 
-  // A guide linked under an area's header while that area is up. The PDF sits next to this
-  // page in the repo; delete the entry and the file to take it down.
+  // A guide linked for an area while that area is up. The PDF sits next to this page in the
+  // repo; delete the entry and the file to take it down.
   const GUIDES = { 'Cloud & DevOps': { label:'Cloud careers guide', meta:'PDF', href:'aws-cloud-careers.pdf', tip:'AWS Cloud Careers: the Florida job landscape. Which entry-level titles to search for, the skills employers look for, and three portfolio projects worth showing. 15 slides.' } };
-  // The tech areas point at BuildersBench, the sister site of portfolio projects: the link under
-  // the area's header opens the matching career path there, and each card's "Projects for
-  // this role" opens its Career Match filled in with the card's title, summary and asks.
-  // Career Match reads keywords, and a bare title often carries none, so the rest goes too.
+  // BuildersBench is the sister site of portfolio projects. The tech areas link to the matching
+  // career path there, each tech listing's "Projects for this role" opens its Career Match
+  // filled in with the listing's title, summary and asks, and the Get ready panel links its
+  // free certifications and its prompt library (the owner's ask, Dec 1, 2026).
   const BENCH_URL = 'https://www.buildersbench.dev/';
   const BENCH = {
     'Cloud & DevOps': { href:BENCH_URL+'#path=cloud', label:'Cloud portfolio projects', tip:'Build a cloud project employers want to see: free step-by-step projects with resume bullets and interview pitches.' },
     'Software, IT, Data & AI': { href:BENCH_URL, label:'Portfolio projects', tip:'Build a project that gets you past the résumé screen: free step-by-step projects with resume bullets and interview pitches.' },
   };
-  // Hackathons and events, from events.json through the build. They are not listings. They get
-  // one pill in the Get ready row under All areas and the tech areas, and the pill opens a short
-  // list under the row. A search that names one ("hackathon", "FIU") shows the pill in any area
-  // and opens the list. Each event hides itself at the end of its `end` day, so a past event
-  // never shows even if nobody rebuilds.
-  const EVENT_AREAS = ['', 'Software, IT, Data & AI', 'Cloud & DevOps'];
+  const SUITE = [
+    { k:'Certifications', d:'Free, official certifications in AI from Anthropic, Google, AWS, IBM, Microsoft and NVIDIA. What each covers and where to enroll.', href:BENCH_URL+'certifications.html' },
+    { k:'Prompts', d:'Copy-and-paste prompts for every stage of a project: plan it, build it, debug it, write the README and turn it into resume bullets.', href:BENCH_URL+'prompts.html' },
+    { k:'Projects', d:'Portfolio projects across eight career paths, each with a step-by-step roadmap, resume bullets and an interview pitch.', href:BENCH_URL },
+  ];
+  const planLink = d => BENCH_URL + 'match.html?q=' + encodeURIComponent([d.title, d.snippet, ...d.details].filter(Boolean).join('\n').slice(0, 1500));
+  const AREA_ORDER = ['Accounting, Tax & Audit','Finance, Banking & Insurance','Business, Management & Operations','Sales & Business Development','Marketing, Communications & PR','Software, IT, Data & AI','Cloud & DevOps','Civil, Structural & Environmental Engineering','Mechanical, Electrical & Manufacturing Engineering','Architecture, Construction & Design','Science, Sustainability & Environment','Health Sciences & Pharmacy','Mental Health & Social Work','Legal','Human Resources & Talent','Creative: Media, Design & Production','Hospitality, Events, Sports & Entertainment','Education, Nonprofit & Community','Skilled Trades, Automotive & Aviation'];
+  // Short names for the rail and the phone strip. The full name stays in the link, the
+  // readout and each button's tooltip, so shared #area= links keep working.
+  const AREA_SHORT = {'Accounting, Tax & Audit':'Accounting & Tax','Finance, Banking & Insurance':'Finance & Insurance','Business, Management & Operations':'Business & Operations','Sales & Business Development':'Sales','Marketing, Communications & PR':'Marketing & PR','Software, IT, Data & AI':'Software, Data & AI','Cloud & DevOps':'Cloud & DevOps','Civil, Structural & Environmental Engineering':'Civil Engineering','Mechanical, Electrical & Manufacturing Engineering':'Mechanical & Electrical','Architecture, Construction & Design':'Construction & Design','Science, Sustainability & Environment':'Science & Environment','Health Sciences & Pharmacy':'Health Sciences','Mental Health & Social Work':'Mental Health','Legal':'Legal','Human Resources & Talent':'HR & Talent','Creative: Media, Design & Production':'Media & Design','Hospitality, Events, Sports & Entertainment':'Hospitality & Sports','Education, Nonprofit & Community':'Education & Nonprofit','Skilled Trades, Automotive & Aviation':'Skilled Trades'};
+  const short = a => AREA_SHORT[a] || a;
+  const areas = AREA_ORDER.filter(a => areaCounts.has(a)).concat([...areaCounts.keys()].filter(a => !AREA_ORDER.includes(a)).sort());
+
+  // Hackathons and events, from events.json through the build. They are not listings: they live
+  // in the Get ready panel on the dock, and a search that names one ("hackathon", "FIU") gets a
+  // line at the top of the results pointing to it. Each hides itself at the end of its `end`
+  // day, so a past event never shows even if nobody rebuilds.
   const EVENTS_RAW = __EVENTS__;
   const EVENTS = (Array.isArray(EVENTS_RAW) ? EVENTS_RAW : []).map(e => {
     const v = k => String(e && e[k] || '');
@@ -743,52 +702,25 @@ a.paybtn{text-decoration:none}
     ev.hay = [ev.name, ev.kind, ev.when, ev.where, ev.host, ev.who, 'event events hackathon hackathons'].join(' ').toLowerCase();
     return ev;
   }).filter(e => e.name && e.register && /^\d{4}-\d{2}-\d{2}$/.test(e.end) && NOW < asDate(e.end).getTime() + DAY/2);
-  let evOpen = null;   // null: open only when the search names an event; true or false once the visitor has toggled it
-  function renderPrep(){
-    const guide = state.area && GUIDES[state.area], bench = state.area && BENCH[state.area], prep = $('#prep'), box = $('#events');
-    const q = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const named = !state.hub && q.length ? EVENTS.filter(e => q.every(w => e.hay.includes(w))) : [];
-    const evs = named.length ? named : (!state.hub && EVENT_AREAS.includes(state.area) ? EVENTS : []);
-    const open = evs.length > 0 && (evOpen === null ? named.length > 0 : evOpen);
-    const evLabel = EVENTS.every(e => /hackathon/i.test(e.kind)) ? 'Hackathons' : 'Events';
-    prep.hidden = !guide && !bench && !evs.length; prep.className = 'prep';
-    prep.innerHTML = prep.hidden ? '' : '<span class="lab">Get ready</span>'
-      + (guide ? `<a class="g" href="${esc(guide.href)}" target="_blank" rel="noopener" title="${esc(guide.tip)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>${esc(guide.label)}<small>${esc(guide.meta)}</small></a>` : '')
-      + (bench ? `<a class="b" href="${esc(bench.href)}" target="_blank" rel="noopener" title="${esc(bench.tip)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.7 6.3 3 3M4 20l4.5-1 10.2-10.2a2.1 2.1 0 0 0-3-3L5.5 16 4 20z"/></svg>${esc(bench.label)}<small>BuildersBench ↗</small></a>` : '')
-      + (evs.length ? `<button class="e" id="ev-tog" type="button" aria-expanded="${open}" aria-controls="events" title="Hackathons and events open to South Florida students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${evLabel}<small>${evs.length}</small><i aria-hidden="true">▾</i></button>` : '');
-    box.hidden = !open;
-    box.innerHTML = !open ? '' : evs.map(e => `
-      <div class="ev">
-        <h4>${esc(e.name)}<span>${[e.when, e.where].filter(Boolean).map(esc).join(' · ')}</span></h4>
-        <div class="ev-act"><a class="ev-go" href="${esc(e.register)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.register))}">Register ↗</a>${e.details ? `<a class="ev-more" href="${esc(e.details)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.details))}">Event page ↗</a>` : ''}</div>
-        ${e.who || e.host ? `<p>${[e.who, e.host ? 'Run by ' + e.host + '.' : ''].filter(Boolean).map(esc).join(' ')}</p>` : ''}
-        ${e.note ? `<p>${esc(e.note)}</p>` : ''}
-      </div>`).join('');
-    const tog = $('#ev-tog');
-    if (tog) tog.addEventListener('click', () => { evOpen = !open; renderPrep(); const again = $('#ev-tog'); if (again) again.focus(); });
-  }
-  const planLink = d => BENCH_URL + 'match.html?q=' + encodeURIComponent([d.title, d.snippet, ...d.details].filter(Boolean).join('\n').slice(0, 1500));
-  const AREA_ORDER = ['Accounting, Tax & Audit','Finance, Banking & Insurance','Business, Management & Operations','Sales & Business Development','Marketing, Communications & PR','Software, IT, Data & AI','Cloud & DevOps','Civil, Structural & Environmental Engineering','Mechanical, Electrical & Manufacturing Engineering','Architecture, Construction & Design','Science, Sustainability & Environment','Health Sciences & Pharmacy','Mental Health & Social Work','Legal','Human Resources & Talent','Creative: Media, Design & Production','Hospitality, Events, Sports & Entertainment','Education, Nonprofit & Community','Skilled Trades, Automotive & Aviation'];
-  const areas = AREA_ORDER.filter(a => areaCounts.has(a)).concat([...areaCounts.keys()].filter(a => !AREA_ORDER.includes(a)).sort());
+  // The skills postings ask for most, counted by the build (SKILLS in build_data.py), for the
+  // whole board and for each area. The readout names the top three.
+  const SKILLS_RAW = __SKILLS__;
+  const SKILLS = { all: Array.isArray(SKILLS_RAW && SKILLS_RAW.all) ? SKILLS_RAW.all.map(String) : [], byArea: (SKILLS_RAW && typeof SKILLS_RAW.byArea === 'object' && SKILLS_RAW.byArea) || {} };
+  const PROPER = /^(Excel|Microsoft|PowerPoint|Tableau|SQL|Python|AutoCAD|Canva|Java|JavaScript|Spanish|Adobe|Revit|C \/|AWS|GIS|Git|Salesforce|Bilingual)/;
+  const skillWord = s => PROPER.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+  const listOf = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+  // The area rail (a strip on a phone).
   const ul = $('#areas');
-  const mkArea = (label, val, n) => { const b=document.createElement('button'); b.type='button'; b.dataset.area=val; b.innerHTML=`<span>${esc(label)}</span><i>${n}</i>`; b.addEventListener('click',()=>{ state.area=(state.area===val?'':val); refilter(); }); return b; };
-  const addToList = b => { const li=document.createElement('li'); li.appendChild(b); ul.appendChild(li); };
-  addToList(mkArea('All areas','',DATA.length));
-  areas.forEach(a => addToList(mkArea(a,a,areaCounts.get(a))));
-  // The last MORE_AREAS areas sit behind a "Show more" button (on a laptop; a phone's strip shows them all).
-  const MORE_AREAS = 5, sidebar = $('.areas');
-  const extras = [...ul.children].slice(-MORE_AREAS);
-  let moreBtn = null;
-  if (areas.length > MORE_AREAS + 4){
-    extras.forEach(li => li.classList.add('extra'));
-    moreBtn = document.createElement('button'); moreBtn.type = 'button'; moreBtn.className = 'more-areas'; moreBtn.setAttribute('aria-expanded','false');
-    const li = document.createElement('li'); li.className = 'more-li'; li.appendChild(moreBtn); ul.appendChild(li);
-    const label = () => { const open = sidebar.classList.contains('open'); moreBtn.textContent = open ? 'Show fewer ▴' : `Show ${MORE_AREAS} more ▾`; moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
-    moreBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); label(); });
-    label();
-  }
-  // a selected area that is tucked away opens the list, so the highlight is never hidden
-  const showSelectedArea = () => { if (moreBtn && state.area && extras.some(li => li.firstChild.dataset.area === state.area) && !sidebar.classList.contains('open')) moreBtn.click(); };
+  const mkArea = (label, val, n, full) => {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.area = val;
+    if (full) b.title = full;
+    b.innerHTML = `<span>${esc(label)}</span><i>${n}</i>`;
+    b.addEventListener('click', () => { state.area = (state.area === val ? '' : val); refilter(); });
+    li.appendChild(b); ul.appendChild(li);
+  };
+  mkArea('All areas', '', DATA.length);
+  areas.forEach(a => mkArea(short(a), a, areaCounts.get(a), a));
 
   const addOpt = (sel, k, n) => { const o=document.createElement('option'); o.value=k; o.textContent=`${k} (${n})`; sel.appendChild(o); };
   const fill = (sel, map) => [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([k,n]) => addOpt(sel,k,n));
@@ -831,152 +763,190 @@ a.paybtn{text-decoration:none}
   const fmtDate = s => { const d = asDate(s||''); return d ? d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : ''; };
 
   // "Spanish required", "Spanish a plus" or "Spanish mentioned": what the posting itself says.
-  function langChip(d){
+  function langWords(d){
     const who = d.lang.join(' / '), what = who === 'Bilingual' ? 'bilingual skills' : who;
     const how = d.langNeed === 'required' ? 'required' : d.langNeed === 'plus' ? 'a plus' : 'mentioned';
     const tip = d.langNeed === 'required' ? `The posting says ${what} is required.`
       : d.langNeed === 'plus' ? `The posting says ${what} is preferred or a plus.`
       : `The posting mentions ${what}. Check the posting for whether it is required.`;
-    return `<span class="chip lang" title="${esc(tip)}">${esc(who)} ${how}</span>`;
+    return { who, how, tip };
   }
+  const shortTerm = t => t.replace(/ 20(\d\d)$/, ' ’$1');
+  const where = d => {
+    const l = (d.locs[0].loc || '').replace(/,\s*(FL|Florida)\b.*$/i, '') || 'South Florida';
+    return (d.locs.length > 1 ? `${l} +${d.locs.length - 1}` : l) + (d.mode ? ` · ${d.mode}` : '');
+  };
+  const FEAT_TIP = 'The employer paid to pin this listing. It is a real opening like every other one.';
 
-  function row(d){
-    const el = document.createElement('article'); el.className='row' + (d.feat ? ' feat' : '');
-    const locLine = d.locs.length===1 ? d.locs[0].loc : `${d.locs.length} locations`;
-    const full = fmtDate(d.posted), age = d.days==null ? '' : ageLabel(d.days);
-    // Freshness rides on the date itself: amber when days old, dimmed when half a year old.
-    const ageClass = d.days==null ? '' : (d.days < 7 ? ' class="fresh"' : (d.days > 180 ? ' class="stale"' : ''));
+  // One listing: a line that opens in place.
+  let openId = null;
+  function rowHTML(d){
+    const open = openId === d.id, nil = '<span class="nil" aria-hidden="true">·</span>';
+    const term = d.term.length ? shortTerm(d.term[0]) + (d.term.length > 1 ? ` +${d.term.length - 1}` : '') : '';
+    const age = d.days == null ? '' : ageLabel(d.days).replace(' ago', '');
+    const tags = [];
+    if (d.feat) tags.push(`<span class="tag feat" title="${esc(FEAT_TIP)}">Featured</span>`);
+    if (d.kind === 'Job') tags.push('<span class="tag job">Entry-level job</span>');
+    if (d.deadline) tags.push(`<span class="tag close" title="The posting says applications close ${esc(fmtDate(d.deadline))}">closes ${esc(shortDay(d.deadline))}</span>`);
+    if (d.lang.length){ const w = langWords(d); tags.push(`<span class="tag lang" title="${esc(w.tip)}">${esc(w.who)}${d.langNeed === 'required' ? ' req.' : ''}</span>`); }
+    if (d.flag) tags.push(`<span class="tag flag">${esc(d.flag)}</span>`);
+    const meta = [`<em>${esc(d.company)}</em>`, esc(where(d)), d.pay ? esc(d.pay) : '', esc(term)].filter(Boolean).join(' · ');
+    return `<div class="item${d.feat ? ' feat' : ''}${open ? ' open' : ''}" data-id="${d.id}">
+      <button type="button" class="rh" aria-expanded="${open}" aria-controls="det-${d.id}">
+        <span class="c-role"><b title="${esc(d.title)}">${esc(d.title)}</b>${tags.join('')}</span>
+        <span class="c-emp" title="${esc(d.company)}">${esc(d.company)}</span>
+        <span class="c-where" title="${esc(d.locs.map(l => l.loc).join('; '))}">${esc(where(d))}</span>
+        <span class="c-term">${term ? esc(term) : nil}</span>
+        <span class="c-pay" title="${esc(d.pay)}">${d.pay ? esc(d.pay) : nil}</span>
+        <span class="c-age${d.days != null && d.days < 7 ? ' fresh' : ''}">${age ? `<time datetime="${esc(d.posted)}" title="${esc(fmtDate(d.posted))}">${esc(age)}</time>` : nil}</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        <span class="c-meta">${meta}</span>
+      </button>
+      ${open ? detHTML(d) : ''}
+    </div>`;
+  }
+  function detHTML(d){
     const chips = [];
-    if (d.feat) chips.push(`<span class="chip feat" title="The employer paid to pin this listing. It is a real opening like every other card.">FEATURED</span>`);
-    if (d.kind) chips.push(`<span class="chip${d.kind==='Job'?' job':''}">${d.kind==='Job'?'Entry-level job':'Internship'}</span>`);
+    if (d.feat) chips.push(`<span class="chip tag feat" title="${esc(FEAT_TIP)}">Featured</span>`);
     d.term.forEach(t => chips.push(`<span class="chip term">${esc(t)}</span>`));
     if (d.pay) chips.push(`<span class="chip pay">${esc(d.pay)}</span>`);
     if (d.mode) chips.push(`<span class="chip mode">${esc(d.mode)}</span>`);
-    if (d.lang.length) chips.push(langChip(d));
+    if (d.lang.length){ const w = langWords(d); chips.push(`<span class="chip lang" title="${esc(w.tip)}">${esc(w.who)} ${w.how}</span>`); }
+    if (d.deadline) chips.push(`<span class="chip close">Applications close ${esc(fmtDate(d.deadline))}</span>`);
     d.types.filter(t => t==='Full-time'||t==='Part-time').forEach(t => chips.push(`<span class="chip">${esc(t)}</span>`));
     if (d.level && d.level!=='Undergraduate' && d.level!=='Entry-level job') chips.push(`<span class="chip">${esc(d.level)}</span>`);
     if (d.flag) chips.push(`<span class="chip flag">${esc(d.flag)}</span>`);
-    const majors = d.majors.map(m => `<button type="button" data-major="${esc(m)}">${esc(m)}</button>`).join('');
+    const full = fmtDate(d.posted);
     const source = `${full ? `Posted ${esc(full)}` : 'Posted date unknown'}${d.indeed ? ` · <a href="${esc(d.indeed)}" target="_blank" rel="noopener">Original listing</a>` : ''} · <a class="report" href="${esc(reportLink(d))}" target="_blank" rel="noopener" title="Opens a pre-filled report on GitHub">Report closed listing</a>`;
-    // On a desktop, Details only appears when it opens onto something the card is not already
-    // showing. On a phone the card drops its description and source line to keep the list
-    // scannable, so every card gets a Details panel there that carries them (.m-only).
-    const deskDetails = d.details.length > 0 || d.locs.length > 1;
-    const hasDetails = true;
-    const detId = `det-${d.id}`;
-    const details = `
-      ${d.snippet ? `<div class="snip">${esc(d.snippet)}</div>` : ''}
-      ${d.details.length ? `<h4>What they ask for</h4><ul>${d.details.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${d.locs.length>1 ? `<h4>Apply by location</h4><div class="locs">${d.locs.map(l=>`<a href="${esc(l.apply)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(l.apply))}">${esc(l.loc)}<span>apply</span></a>`).join('')}</div>` : ''}
-      <div class="src">${source}</div>`;
-    el.innerHTML = `
-      <div class="main">
-        <div class="co"><span class="emp">${esc(d.company)}</span>${locLine ? `<span class="loc">${esc(locLine)}</span>` : ''}${age ? `<time datetime="${esc(d.posted)}" title="${esc(full)}"${ageClass}>${esc(age)}</time>` : ''}</div>
-        <h3>${esc(d.title)}</h3>
-        ${chips.length?`<div class="chips">${chips.join('')}</div>`:''}
-        ${d.snippet ? `<p>${esc(d.snippet)}</p>` : ''}
-        ${majors?`<div class="majors">${majors}</div>`:''}
-        ${deskDetails ? '' : `<div class="srcline">${source}</div>`}
+    return `<div class="det" id="det-${d.id}">
+      <div>
+        ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
+        ${d.snippet ? `<p class="snip">${esc(d.snippet)}</p>` : ''}
+        ${d.details.length ? `<h4>What they ask for</h4><ul>${d.details.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${d.locs.length > 1 ? `<h4>Apply by location</h4><div class="locs">${d.locs.map(l => `<a href="${esc(l.apply)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(l.apply))}">${esc(l.loc)}<span>apply</span></a>`).join('')}</div>` : ''}
+        ${d.majors.length ? `<div class="majors">${d.majors.map(m => `<button type="button" data-major="${esc(m)}" title="Show listings aimed at ${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}
+        <div class="src">${source}</div>
       </div>
       <div class="side">
         ${d.locs[0].apply ? `<a class="apply" href="${esc(d.locs[0].apply)}" target="_blank" rel="noopener" title="Opens ${esc(d.locs[0].apply)}">Apply ↗</a>` : ''}
         ${d.dest ? `<span class="dest" title="This link opens ${esc(d.dest)}">via ${esc(d.dest)}</span>` : ''}
         ${BENCH[d.cat] ? `<a class="plan" href="${esc(planLink(d))}" target="_blank" rel="noopener" title="Opens BuildersBench: the projects to build and certs to earn for this role">Projects for this role ↗</a>` : ''}
-        ${hasDetails ? `<button class="more${deskDetails ? '' : ' m-only'}" type="button" aria-expanded="false" aria-controls="${detId}">Details</button>` : ''}
       </div>
-      ${hasDetails ? `<div class="details" id="${detId}">${details}</div>` : ''}`;
-    el.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'touch' || e.target.closest('a,button') || el.classList.contains('lit')) return;
-      el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 1700);
-    });
-    const more = el.querySelector('.more');
-    if (more) more.addEventListener('click', e => { const b=e.currentTarget, dt=el.querySelector('.details'); const open=!dt.classList.contains('open'); dt.classList.toggle('open',open); b.setAttribute('aria-expanded',open); b.textContent=open?'Hide':'Details'; });
-    el.querySelectorAll('.majors button').forEach(b => b.addEventListener('click', () => { state.major=b.dataset.major; $('#f-major').value=state.major; refilter(); }));
-    return el;
+    </div>`;
   }
 
-  function joinBox(){
-    if (!safeUrl(NEWSLETTER_URL)) return null;
-    const el = document.createElement('aside'); el.className = 'join';
-    el.innerHTML = `<p>Get new South Florida internships by email<small>Fresh roles, entry-level AI and tech openings, and invites to my talks. Free, unsubscribe anytime.</small></p><a href="${esc(NEWSLETTER_URL)}" target="_blank" rel="noopener">Join the list ↗</a>`;
-    return el;
+  function joinHTML(){
+    if (!safeUrl(NEWSLETTER_URL)) return '';
+    return `<aside class="join"><p>Get new South Florida internships by email<small>Fresh roles, entry-level AI and tech openings, and invites to my talks. Free, unsubscribe anytime.</small></p><a href="${esc(NEWSLETTER_URL)}" target="_blank" rel="noopener">Join the list ↗</a></aside>`;
   }
   const activeCount = () => ['area','hub','county','major','term','level'].filter(k=>state[k]).length + (state.paid?1:0) + (state.remote?1:0) + (state.bi?1:0);
+  const eventsFor = q => { const w = q.toLowerCase().split(/\s+/).filter(Boolean); return w.length ? EVENTS.filter(e => w.every(x => e.hay.includes(x))) : []; };
+
+  // The readout: the current view in one line, so the numbers from the insights page show up
+  // where people are actually looking.
+  function readoutHTML(list){
+    const qLabel = state.q ? `<em>“${esc(state.q)}”</em>` : '';
+    const hub = HUB_LABELS.find(h => h.id === state.hub);
+    const placeTitle = state.area ? esc(state.area) : '';
+    const title = placeTitle ? placeTitle + (qLabel ? ` · ${qLabel}` : '') : (qLabel ? `Results for ${qLabel}` : (hub ? 'Industry' : 'All areas'));
+    const jobs = list.filter(d => d.kind === 'Job').length, n = list.length, noun = jobs ? 'listing' : 'internship';
+    const parts = [`<h2 id="rtitle">${title}</h2>`, `<span><b>${n}</b> ${noun}${n === 1 ? '' : 's'}</span>`];
+    if (hub) parts[0] = `<h2 id="rtitle">${title}<button type="button" class="unhub" id="unhub" aria-label="Remove the ${esc(hub.label)} filter" title="Remove this industry filter">${esc(hub.label)} ×</button></h2>`;
+    const hq = list.map(d => d.hq).filter(v => v != null);
+    if (hq.length >= MIN_PAY_N) parts.push(`<span>median <b>${money(median(hq))}/hr</b><span class="tail"> from the ${hq.length} that state it</span></span>`);
+    else if (n) parts.push(`<span class="x2">${hq.length ? `${hq.length} state hourly pay, too few for a median` : 'none state hourly pay'}</span>`);
+    if (n){
+      const emp = new Set(list.map(d => empKey(d.company))).size;
+      parts.push(`<span class="x2"><b>${emp}</b> employer${emp === 1 ? '' : 's'}</span>`);
+      const sk = (state.area ? (SKILLS.byArea[state.area] || []) : SKILLS.all).map(String).slice(0, 3);
+      if (sk.length >= 2) parts.push(`<span class="x2">most asked${state.area ? ` in ${esc(short(state.area))}` : ''}: ${esc(listOf(sk.map(skillWord)))}</span>`);
+    }
+    const guide = state.area && GUIDES[state.area], bench = state.area && BENCH[state.area];
+    if (guide || bench) parts.push(`<span class="prep">`
+      + (guide ? `<a href="${esc(guide.href)}" target="_blank" rel="noopener" title="${esc(guide.tip)}">${esc(guide.label)} <small>${esc(guide.meta)}</small></a>` : '')
+      + (bench ? `<a href="${esc(bench.href)}" target="_blank" rel="noopener" title="${esc(bench.tip)}">${esc(bench.label)} <small>BuildersBench ↗</small></a>` : '') + `</span>`);
+    return parts.join('');
+  }
 
   function render(){
-    document.querySelectorAll('.areas button[data-area]').forEach(b => { const on=b.dataset.area===state.area; b.setAttribute('aria-pressed',on?'true':'false'); if(on && state.area && window.innerWidth<=900 && b.closest('#areas')) b.scrollIntoView({block:'nearest',inline:'center'}); });
+    $$('.areas button[data-area]').forEach(b => { const on=b.dataset.area===state.area; b.setAttribute('aria-pressed',on?'true':'false'); if(on && state.area && window.innerWidth<=900) b.scrollIntoView({block:'nearest',inline:'center'}); });
+    $$('#cols button[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === state.sort ? 'true' : 'false'));
     const list = DATA.filter(matches).sort(sortFn);
     // Employer portals before job boards, each group in the visitor's chosen order.
     list.splice(0, list.length, ...list.filter(d => !d.board), ...list.filter(d => d.board));
-    // Featured cards that match the current view lead it, at most FEAT_MAX of them, and only
-    // under the default sort: a visitor who asks for highest pay or
-    // A to Z gets exactly that.
+    // Featured listings that match the current view lead it, at most FEAT_MAX of them, and only
+    // under the default sort: a visitor who asks for highest pay or A to Z gets exactly that.
     if (state.sort === 'new'){
       const top = list.filter(d => d.feat).slice(0, FEAT_MAX);
       if (top.length) list.splice(0, list.length, ...top, ...list.filter(d => !top.includes(d)));
     }
-    const wrap = $('#cards'); wrap.innerHTML='';
-    const qLabel = state.q ? `<em>“${esc(state.q)}”</em>` : '';
-    const jobs = list.filter(d => d.kind==='Job').length, interns = list.length - jobs;
-    const hub = HUB_LABELS.find(h => h.id === state.hub);
-    const where = state.area ? esc(state.area) + (hub ? ` · ${esc(hub.label)}` : '') : (hub ? esc(hub.label) : '');
-    $('#rtitle').innerHTML = where ? where + (qLabel ? ` · ${qLabel}` : '') : (qLabel ? `Results for ${qLabel}` : 'All areas');
-    renderPrep();
-    const openings = list.reduce((n,d)=>n+d.count,0);
-    // Twenty to a page; a page past the end (a stale link, a filter that shrank the list) clamps to the last.
+    $('#ro').innerHTML = readoutHTML(list);
+    const unhub = $('#unhub'); if (unhub) unhub.addEventListener('click', () => { state.hub = ''; refilter(); });
+    // Forty to a page; a page past the end (a stale link, a filter that shrank the list) clamps to the last.
     const pages = Math.max(1, Math.ceil(list.length / PAGE));
     state.page = Math.min(Math.max(1, state.page|0), pages);
     const from = (state.page - 1) * PAGE, to = Math.min(from + PAGE, list.length);
-    const noun = jobs ? 'listing' : 'internship';
-    // Numbers and fixed words only, so innerHTML is safe here. The breakdown (.rx) is detail a
-    // phone hides; the board's updated date (.ru) shows only there, where the tagline is gone.
-    $('#rcount').innerHTML = list.length ? `${pages>1?`<span class="rr">${from+1}–${to} of </span>`:''}${list.length} ${noun}${list.length===1?'':'s'}<span class="rx">${jobs && interns?` · ${jobs} job${jobs===1?'':'s'} · ${interns} internship${interns===1?'':'s'}`:''}${openings>list.length?` · ${openings} openings across locations`:''}</span>${UPDATED?`<span class="ru"> · updated ${esc(UPDATED.replace(/,\s*\d{4}$/, ''))}</span>`:''}` : 'No listings match';
+    const evs = state.page === 1 ? eventsFor(state.q) : [];
+    const note = evs.length ? `<div class="evnote"><span><b>${evs.length === 1 ? '1 hackathon or event' : evs.length + ' hackathons and events'}</b> match ${esc('“' + state.q + '”')}. They sit in Get ready, not in the listings.</span><button type="button" data-open-sheet="ready">Open Get ready</button></div>` : '';
+    const wrap = $('#cards');
     if (!list.length){
-      wrap.innerHTML = `<div class="empty"><h3>Nothing matches.</h3><p>Try a broader search or clear a filter.</p><button type="button" id="empty-reset">Reset filters</button></div>`;
-      $('#empty-reset').addEventListener('click', reset);
+      wrap.innerHTML = note + `<div class="empty"><h3>No internships match.</h3><p>Try a broader search or clear a filter.</p><button type="button" id="empty-reset">Reset filters</button></div>`;
     } else {
-      list.slice(from, to).forEach((d, i) => {
-        wrap.appendChild(row(d));
-        if (state.page === 1 && i === Math.min(JOIN_AFTER, to) - 1) { const j = joinBox(); if (j) wrap.appendChild(j); }
-      });
+      wrap.innerHTML = note + list.slice(from, to).map((d, i) => rowHTML(d) + (state.page === 1 && i === Math.min(JOIN_AFTER, to) - 1 ? joinHTML() : '')).join('');
       if (pages > 1) wrap.appendChild(pager(pages));
     }
+    const noun = list.some(d => d.kind === 'Job') ? 'listing' : 'internship';
+    $('#seg-board-v').textContent = pages > 1 ? `${from + 1}–${to} of ${list.length} ${noun}s` : `${list.length} ${noun}${list.length === 1 ? '' : 's'}`;
     const n = activeCount();
     $('#filter-count').innerHTML = n ? `<span class="on">${n} on</span>` : (filters.classList.contains('collapsed') ? 'show' : 'hide');
     const fn = $('#ftog-n'); fn.hidden = !n; fn.textContent = n ? String(n) : '';
     $('#ftog').setAttribute('aria-label', n ? `Filters, ${n} on` : 'Filters');
     $('#clearq').classList.toggle('show', !!state.q);
     $('#copy').classList.remove('done'); $('#copy .t').textContent='Copy link';
+    if (!$('#sheet-ready').hidden) readySheet();
     writeHash();
   }
-  // How much of the top of the viewport is covered by something stuck to it. On a phone
-  // that is the Filters button, plus the panel beneath it while it is open; on a desktop
-  // neither sticks and this is 0. Measured rather than hardcoded, because the open panel
-  // is several times taller than the button alone.
+
+  // Open a listing in place; at most one is open at a time. The line that was clicked keeps its
+  // place on the screen even when the one closing above it shrinks.
+  $('#cards').addEventListener('click', e => {
+    const rh = e.target.closest('.rh'), major = e.target.closest('.majors button'), sh = e.target.closest('[data-open-sheet]');
+    if (e.target.closest('#empty-reset')) return reset();
+    if (sh) return openSheet(sh.dataset.openSheet, sh);
+    if (major){ state.major = major.dataset.major; syncInputs(); return refilter(); }
+    if (!rh) return;
+    const it = rh.closest('.item'), d = BYID.get(it.dataset.id); if (!d) return;
+    const before = it.getBoundingClientRect().top;
+    const prev = $('#cards .item.open');
+    openId = openId === d.id ? null : d.id;
+    if (prev && prev !== it){ const p = BYID.get(prev.dataset.id); prev.outerHTML = rowHTML(p); }
+    it.outerHTML = rowHTML(d);
+    const now = $(`#cards .item[data-id="${d.id}"]`);
+    window.scrollBy(0, now.getBoundingClientRect().top - before);
+    now.querySelector('.rh').focus({ preventScroll:true });
+  });
+  $('#cols').addEventListener('click', e => { const b = e.target.closest('button[data-sort]'); if (!b) return; state.sort = b.dataset.sort; syncInputs(); refilter(); });
+
+  // How much of the top of the viewport is covered by something stuck to it right now: the
+  // search box and the open filter panel on a phone. Only elements actually pinned count.
   function stickyInset(){
     let inset = 0;
-    for (const el of [$('.fbar'), $('.search'), $('#filters')]){
+    for (const el of [$('.search'), $('#filters')]){
       if (!el) continue;
-      const st = getComputedStyle(el);
-      if (st.position !== 'sticky' || st.display === 'none') continue;
-      inset = Math.max(inset, el.getBoundingClientRect().bottom);
+      const st = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (st.position !== 'sticky' || st.display === 'none' || Math.abs(r.top - (parseFloat(st.top) || 0)) > 1) continue;
+      inset = Math.max(inset, r.bottom);
     }
     return inset;
   }
-  // Changing a filter rebuilds the list from its first card, so the view has to go back to
-  // that card. The area list is sticky on a desktop and the filter panel is sticky on a
-  // phone, so a filter can be changed while scrolled deep into the list it is replacing;
-  // without this the new list opens halfway down, or past its end on a shorter one. Only
-  // scroll when the top of the list is actually out of sight, so changing a filter while
-  // the list is already in view leaves the page where it is.
+  const toList = () => { const a = $('#readout'); if (a) window.scrollTo({ top: Math.max(0, window.scrollY + a.getBoundingClientRect().top - stickyInset() - 10) }); };
   // Page numbers: always the first and last page, the current one and its neighbours, and an
-  // ellipsis for each gap, so 24 pages fit on a phone.
+  // ellipsis for each gap, so many pages fit on a phone.
   function pager(pages){
     const nav = document.createElement('nav'); nav.className = 'pager'; nav.setAttribute('aria-label', 'Pages');
-    const go = n => { state.page = n; render(); const a = $('.resultbar'); if (a) window.scrollTo({ top: Math.max(0, window.scrollY + a.getBoundingClientRect().top - stickyInset() - 12) }); };
+    const go = n => { state.page = n; openId = null; render(); toList(); };
     const btn = (label, n, cls, aria) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = label; if (aria) b.setAttribute('aria-label', aria);
       if (n === state.page && cls === 'pg') b.setAttribute('aria-current', 'page'); else if (n < 1 || n > pages) b.disabled = true; else b.addEventListener('click', () => go(n)); nav.appendChild(b); };
-    // a narrow phone shows only the current page between the first and last, and arrows for Prev/Next
     const narrow = window.innerWidth <= 560, near = narrow ? 0 : 1, edge = narrow ? 2 : 3;
     btn('‹<span class="w"> Prev</span>', state.page - 1, 'pg step', 'Previous page');
     const want = new Set([1, pages, state.page - near, state.page, state.page + near].filter(n => n >= 1 && n <= pages));
@@ -988,16 +958,87 @@ a.paybtn{text-decoration:none}
     return nav;
   }
 
+  // ---------- the dock and its two panels ----------
+  // Insights: the whole board at a glance, worked out from the listings with the insights
+  // page's rules. Each area bar filters the board to that area.
+  const ALL_HQ = DATA.map(d => d.hq).filter(v => v != null);
+  const payShare = DATA.length ? Math.round(DATA.filter(d => d.pay).length / DATA.length * 100) : 0;
+  const areaPay = areas.map(a => { const v = DATA.filter(d => d.cat === a).map(d => d.hq).filter(x => x != null); return { a, n: v.length, med: v.length >= MIN_PAY_N ? median(v) : null }; })
+    .filter(x => x.med != null).sort((x, y) => y.med - x.med).slice(0, 6);
+  $('#seg-ins-v').textContent = (ALL_HQ.length >= MIN_PAY_N ? `${money(median(ALL_HQ))}/hr median · ` : '') + `${payShare}% list pay`;
+  function insSheet(){
+    const el = $('#sheet-ins'), emp = new Set(DATA.map(d => empKey(d.company))).size, remote = DATA.filter(d => d.mode).length;
+    const max = Math.max(1, ...areaPay.map(x => x.med));
+    el.innerHTML = `<div class="sheet-in">
+      <div class="sheet-h"><h2 id="sheet-ins-h">Insights<small>the whole board, updated ${esc(UPDATED)}</small></h2><button type="button" class="x" data-close aria-label="Close insights">×</button></div>
+      <div class="tiles">
+        <div class="tile"><b>${ALL_HQ.length >= MIN_PAY_N ? money(median(ALL_HQ)) : '·'}</b><span>median hourly pay, from the ${ALL_HQ.length} that state it</span></div>
+        <div class="tile"><b>${payShare}%</b><span>of internships list pay</span></div>
+        <div class="tile"><b>${emp}</b><span>employers hiring</span></div>
+        <div class="tile"><b>${remote}</b><span>remote or hybrid</span></div>
+      </div>
+      ${areaPay.length ? `<div class="bars"><h3>Median hourly pay by area, highest first</h3>${areaPay.map(x => `<button type="button" class="bar" data-area="${esc(x.a)}" title="Show the ${x.n} ${esc(x.a)} internships that state hourly pay"><span>${esc(short(x.a))}</span><span class="t"><i></i></span><b>${money(x.med)}</b></button>`).join('')}</div>` : ''}
+      <a class="more" href="${INSIGHTS_URL}">Open the full insights page: who is hiring most, industries, skills, trends ↗</a>
+    </div>`;
+    // Bar lengths go through the style property, not an attribute: the page's CSP allows no inline styles.
+    $$('#sheet-ins .bar i').forEach((i, k) => { i.style.width = (areaPay[k].med / max * 100).toFixed(1) + '%'; });
+  }
+  // Get ready: hackathons, the area's own help, and BuildersBench's certifications and prompts.
+  const evWord = EVENTS.every(x => /hackathon/i.test(x.kind)) ? 'hackathon' : 'event';
+  $('#seg-ready-v').textContent = [EVENTS.length ? `${EVENTS.length} ${evWord}${EVENTS.length === 1 ? '' : 's'}` : '', 'free certifications', 'prompts', 'projects'].filter(Boolean).join(' · ');
+  function readySheet(){
+    const el = $('#sheet-ready'), guide = state.area && GUIDES[state.area], bench = state.area && BENCH[state.area];
+    const evRows = EVENTS.map((e, i) => `<div class="rr ev"><span class="k">${i ? '' : (evWord === 'hackathon' ? 'Hackathons' : 'Events')}</span>
+      <span class="d"><b>${esc(e.name)}</b>${e.when ? ` · ${esc(e.when)}` : ''}${e.where ? ` · ${esc(e.where)}` : ''}${e.who || e.host ? `<small>${[e.who, e.host ? 'Run by ' + e.host + '.' : ''].filter(Boolean).map(esc).join(' ')}</small>` : ''}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span>
+      <span class="go"><a href="${esc(e.register)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.register))}">Register ↗</a>${e.details ? `<a class="sub" href="${esc(e.details)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.details))}">Event page ↗</a>` : ''}</span></div>`).join('');
+    const areaRows = (guide ? `<div class="rr"><span class="k">${esc(short(state.area))}</span><span class="d">${esc(guide.tip)}</span><span class="go"><a href="${esc(guide.href)}" target="_blank" rel="noopener">${esc(guide.label)} (${esc(guide.meta)}) ↗</a></span></div>` : '')
+      + (bench ? `<div class="rr"><span class="k">${guide ? '' : esc(short(state.area))}</span><span class="d">${esc(bench.tip)}</span><span class="go"><a href="${esc(bench.href)}" target="_blank" rel="noopener">${esc(bench.label)} ↗</a></span></div>` : '');
+    const suite = SUITE.map(s => `<div class="rr"><span class="k">${esc(s.k)}</span><span class="d">${esc(s.d)}</span><span class="go"><a href="${esc(s.href)}" target="_blank" rel="noopener">BuildersBench ↗</a></span></div>`).join('');
+    el.innerHTML = `<div class="sheet-in">
+      <div class="sheet-h"><h2 id="sheet-ready-h">Get ready<small>things to do while you apply</small></h2><button type="button" class="x" data-close aria-label="Close Get ready">×</button></div>
+      ${evRows}${areaRows}${suite}
+    </div>`;
+  }
+  let opener = null;
+  function closeSheets(){
+    $$('.sheet').forEach(s => { s.hidden = true; });
+    $$('.seg[data-sheet]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  }
+  function openSheet(name, from){
+    const el = $('#sheet-' + name); if (!el) return;
+    const wasOpen = !el.hidden;
+    closeSheets();
+    if (wasOpen){ if (opener) opener.focus(); return; }
+    if (name === 'ins') insSheet(); else readySheet();
+    el.hidden = false;
+    $$(`.seg[data-sheet="${name}"]`).forEach(b => b.setAttribute('aria-expanded', 'true'));
+    opener = from || $(`.seg[data-sheet="${name}"]`);
+    const x = el.querySelector('.x'); if (x) x.focus();
+  }
+  $$('.seg[data-sheet]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.sheet, b)));
+  $$('.sheet').forEach(s => s.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')){ closeSheets(); if (opener) opener.focus(); return; }
+    const bar = e.target.closest('.bar[data-area]');
+    if (bar){ closeSheets(); state.area = bar.dataset.area; refilter(); toList(); }
+  }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.sheet').some(s => !s.hidden)){ closeSheets(); if (opener) opener.focus(); } });
+  $('#seg-board').addEventListener('click', () => { closeSheets(); toList(); });
+  if (ASSISTANT_URL){ const a = $('#assist'); a.href = ASSISTANT_URL; a.hidden = false; }
+
   function refilter(){
-    state.page = 1;
+    state.page = 1; openId = null;
     render();
-    const anchor = $('.resultbar');
+    const anchor = $('#readout');
     if (!anchor) return;
-    const inset = stickyInset() + 12, top = anchor.getBoundingClientRect().top;
+    const inset = stickyInset() + 10, top = anchor.getBoundingClientRect().top;
     if (top < inset) window.scrollTo({ top: Math.max(0, window.scrollY + top - inset) });
   }
   function reset(){ Object.assign(state, DEFAULTS); syncInputs(); refilter(); }
-  function syncInputs(){ $('#q').value=state.q; $('#f-county').value=state.county; $('#f-major').value=state.major; $('#f-term').value=state.term; $('#f-level').value=state.level; $('#f-paid').checked=state.paid; $('#f-remote').checked=state.remote; $('#f-lang').checked=state.bi; $('#f-sort').value=state.sort; }
+  function syncInputs(){
+    $('#q').value=state.q; $('#f-county').value=state.county; $('#f-major').value=state.major; $('#f-term').value=state.term; $('#f-level').value=state.level;
+    $('#f-paid').checked=state.paid; $('#f-remote').checked=state.remote; $('#f-lang').checked=state.bi; $('#f-sort').value=state.sort;
+    ['county','major','term','level'].forEach(k => $('#f-'+k).classList.toggle('on', !!state[k]));
+  }
   function writeHash(){
     const p=new URLSearchParams();
     ['q','area','hub','county','major','term','level','sort'].forEach(k=>{ if(state[k] && !(k==='sort'&&state[k]==='new')) p.set(k,state[k]); });
@@ -1021,16 +1062,15 @@ a.paybtn{text-decoration:none}
   $('#q').addEventListener('input', e => { clearTimeout(t); t=setTimeout(()=>setQ(e.target.value),180); });
   $('.search').addEventListener('submit', e => { e.preventDefault(); setQ($('#q').value); $('#q').blur(); });
   $('#clearq').addEventListener('click', ()=>{ $('#q').value=''; setQ(''); $('#q').focus(); });
-  [['f-county','county'],['f-major','major'],['f-term','term'],['f-level','level'],['f-sort','sort']].forEach(([id,k]) => $('#'+id).addEventListener('change', e => { state[k]=e.target.value; refilter(); }));
+  [['f-county','county'],['f-major','major'],['f-term','term'],['f-level','level'],['f-sort','sort']].forEach(([id,k]) => $('#'+id).addEventListener('change', e => { state[k]=e.target.value; syncInputs(); refilter(); }));
   $('#f-paid').addEventListener('change', e => { state.paid=e.target.checked; refilter(); });
   $('#f-remote').addEventListener('change', e => { state.remote=e.target.checked; refilter(); });
   $('#f-lang').addEventListener('change', e => { state.bi=e.target.checked; refilter(); });
   $('#reset').addEventListener('click', reset);
-  if (ASSISTANT_URL){ const a = $('#assist'); a.href = ASSISTANT_URL; a.hidden = false; }
 
   const filters = $('#filters');
   const setFilters = open => { filters.classList.toggle('collapsed', !open); for (const b of [$('#filter-toggle'), $('#ftog')]) b.setAttribute('aria-expanded', open?'true':'false'); render(); };
-  filters.classList.add('collapsed');   // only takes effect under the phone breakpoint
+  filters.classList.add('collapsed');   // only takes effect under the tablet breakpoint
   $('#filter-toggle').addEventListener('click', ()=> setFilters(filters.classList.contains('collapsed')));
   $('#ftog').addEventListener('click', ()=> setFilters(filters.classList.contains('collapsed')));
   const PHONE = window.matchMedia('(max-width:640px)'), placeholder = () => { $('#q').placeholder = PHONE.matches ? 'Search jobs or companies' : 'Search company, title, or keyword'; };
@@ -1045,13 +1085,10 @@ a.paybtn{text-decoration:none}
     }catch(err){ b.querySelector('.t').textContent='Press Ctrl+C'; }
   });
 
-
-
   // The pay report lives on the insights page now; an old #report=pay link still gets there.
   const goPay = () => location.replace('insights.html#pay');
-  window.addEventListener('hashchange', ()=>{ readHash(); syncInputs(); render(); if (state.report) goPay(); });
+  window.addEventListener('hashchange', ()=>{ readHash(); syncInputs(); openId = null; render(); if (state.report) goPay(); });
   readHash(); syncInputs(); render();
-  showSelectedArea();
   if (state.report) goPay();
 })();
 </script>
