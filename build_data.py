@@ -1211,11 +1211,12 @@ def apply_featured(cards, entries, upgrade=True):
 # ---------- hackathons and events ----------
 # events.json, next to this script, lists hackathons and similar events worth a student's
 # time. They are not listings: they never enter the cards, the insights, the history, the
-# ledger or the assistant. The page shows them behind one pill in the Get ready row (see "Hackathons
+# ledger or the assistant. The page lists them in the Get ready panel and its All hackathons view (see "Hackathons
 # and events" in the README). Each entry needs a name, a register link and `end`, the last
 # day it stays up; the build drops an entry once that day has passed, and the page hides it
 # at the end of that day even if nobody rebuilds.
-EVENT_FIELDS = {"name", "kind", "when", "end", "where", "host", "who", "register", "details", "note"}
+EVENT_FIELDS = {"name", "kind", "status", "start", "when", "end", "where", "host", "who", "register", "details", "note"}
+EVENT_STATUS = {"confirmed", "announced"}
 
 def load_events(path, upgrade=True):
     """Read events.json. Returns (live, ended), each a list of cleaned entries."""
@@ -1237,9 +1238,14 @@ def load_events(path, upgrade=True):
         if not end: sys.exit(f"{where}: 'end' must be a date like 2026-12-31 (the last day it stays up)")
         register = url_or_blank(e.get('register'), upgrade)
         if not register: sys.exit(f"{where}: 'register' must be an http(s) link")
+        start = s(e.get('start'))
+        if start and not re.match(r"^\d{4}-\d{2}(-\d{2})?$", start): sys.exit(f"{where}: 'start' must be a month like 2027-01 or a date like 2027-01-15")
+        status = s(e.get('status')) or "confirmed"
+        if status not in EVENT_STATUS: sys.exit(f"{where}: 'status' must be one of {', '.join(sorted(EVENT_STATUS))}")
         ev = {k: s(e.get(k)) for k in ("name", "kind", "when", "where", "host", "who", "note")}
-        ev.update(end=end, register=register, details=url_or_blank(e.get('details'), upgrade))
+        ev.update(start=start or end[:7], status=status, end=end, register=register, details=url_or_blank(e.get('details'), upgrade))
         (ended if end < today else live).append(ev)
+    live.sort(key=lambda ev: (ev['start'], ev['end'], ev['name']))
     return live, ended
 
 # Descriptions are written by whoever posted the job, and they land in this repo where

@@ -321,6 +321,24 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
 .rr.ev .go a{color:var(--event)}
 .rr .go a.sub{color:var(--mute);font-weight:400}
 .rr .go a:hover{text-decoration:underline;text-underline-offset:3px}
+.rr.all{grid-template-columns:150px minmax(0,1fr)}
+.rr .seeall{justify-self:start;background:transparent;border:1px solid rgba(var(--event-rgb),.5);border-radius:7px;padding:6px 12px;font:600 12.5px var(--mono);color:var(--event)}
+.rr .seeall:hover{background:rgba(var(--event-rgb),.1);border-color:var(--event)}
+/* All hackathons: every edition, by month, confirmed ones marked apart from announced ones */
+.hk-intro{margin:0 0 6px;font-size:13.5px;color:var(--mute);max-width:80ch}
+.hk-back{background:transparent;border:0;padding:0;font:12.5px var(--mono);color:var(--mute);margin-right:12px}
+.hk-back:hover{color:var(--ink)}
+.hk-month{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--event);margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid rgba(var(--event-rgb),.35)}
+.hk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 18px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}
+.hk h3{margin:0;font-size:15px;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.hk p{grid-column:1;margin:0;font-size:13px;color:var(--mute)}
+.hk p.dim{font-size:12.5px;color:var(--dim)}
+.hk .go{grid-column:2;grid-row:1;display:flex;gap:16px;font:600 12.5px var(--mono);white-space:nowrap}
+.hk .go a{color:var(--event);text-decoration:none}
+.hk .go a.sub{color:var(--mute);font-weight:400}
+.hk .go a:hover{text-decoration:underline;text-underline-offset:3px}
+.st{font:600 9.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid var(--rule-2);color:var(--mute)}
+.st.ok{background:var(--event);border-color:var(--event);color:#160C33}
 
 /* ---------- tablet and phone: the board stacks ---------- */
 @media (max-width:900px){
@@ -386,6 +404,11 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   .rr{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
   .rr .d{grid-column:1/-1;grid-row:2}
   .rr .go a{display:inline-block;padding:8px 0;margin:-8px 0}
+  .rr.all{grid-template-columns:minmax(0,1fr)}
+  .rr .seeall{min-height:44px;grid-row:auto;grid-column:1}
+  .hk{grid-template-columns:minmax(0,1fr)}
+  .hk .go{grid-column:1;grid-row:auto;margin-top:4px}
+  .hk .go a{display:inline-block;padding:8px 0;margin:-6px 0}
 }
 
 /* ---------- phone: the list is the product, the dock is a tab bar ---------- */
@@ -536,6 +559,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
 
 <section class="sheet" id="sheet-ins" aria-labelledby="sheet-ins-h" hidden></section>
 <section class="sheet" id="sheet-ready" aria-labelledby="sheet-ready-h" hidden></section>
+<section class="sheet" id="sheet-hack" aria-labelledby="sheet-hack-h" hidden></section>
 
 <nav class="dock" aria-label="Board, insights and more">
   <div class="dock-in">
@@ -698,14 +722,21 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   // in the Get ready panel on the dock, and a search that names one ("hackathon", "FIU") gets a
   // line at the top of the results pointing to it. Each hides itself at the end of its `end`
   // day, so a past event never shows even if nobody rebuilds.
-  const EVENTS_RAW = [{"name":"305 CodeFest, December 2026 edition","kind":"Hackathon","when":"Runs online through Dec 31","where":"Online, run from FIU","host":"ColorStack at FIU, Upsilon Phi Epsilon and Hack University","who":"Students in any major. Beginners welcome. Teams of up to four, or solo.","note":"Organizer pages differ on whether there is an in-person session at FIU. Check the event page before you plan to go.","end":"2026-12-31","register":"https://305codefestdec2026.devpost.com/","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 Hackathon Series","kind":"Hackathon series","when":"Most months through Oct 2027","where":"FIU and online","host":"Code Crunch, Google Developer Group at FIU and partner student groups","who":"Students in any major and at any level. 2027 dates are not posted yet.","note":"","end":"2027-10-31","register":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series","details":""}];
+  const EVENTS_RAW = [{"name":"305 CodeFest, December 2026 edition","kind":"Hackathon","when":"Runs online through Dec 31","where":"Online, run from FIU","host":"ColorStack at FIU, Upsilon Phi Epsilon and Hack University","who":"Students in any major. Beginners welcome. Teams of up to four, or solo.","note":"Organizer pages differ on whether there is an in-person session at FIU. Check the event page before you plan to go.","start":"2026-12-01","status":"confirmed","end":"2026-12-31","register":"https://305codefestdec2026.devpost.com/","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 HackFiesta Miami","kind":"Hackathon","when":"","where":"Expected in person in Miami and online","host":"Google Developer Group at FIU and Code Crunch Worldwide","who":"Students in any major and at any level.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-01","status":"announced","end":"2027-01-31","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 Veterans Hackathon","kind":"Hackathon","when":"","where":"Expected in person in Miami and online","host":"Google Developer Group at FIU","who":"Students in any major and at any level.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-02","status":"announced","end":"2027-02-28","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 EmpowHER","kind":"Hackathon","when":"","where":"Expected in person in Miami and online","host":"Code Crunch","who":"Students in any major. Check for any eligibility rules when registration opens.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-03","status":"announced","end":"2027-03-31","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 HackShells","kind":"Hackathon","when":"","where":"Expected in person in Miami and online","host":"Swift Club at FIU and Google Developer Group at FIU","who":"Students in any major and at any level.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-04","status":"announced","end":"2027-04-30","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 CodeStorm","kind":"Hackathon","when":"","where":"Expected in person in Miami and online","host":"ColorStack at FIU, Upsilon Phi Epsilon and Hack University","who":"Students in any major and at any level.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-05","status":"announced","end":"2027-05-31","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 HackShells","kind":"Hackathon","when":"","where":"Expected online (summer edition)","host":"Swift Club at FIU and Google Developer Group at FIU","who":"Students in any major and at any level.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-06","status":"announced","end":"2027-06-30","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 SummerCodeX","kind":"Hackathon","when":"","where":"Expected online (summer edition)","host":"CAHSI at FIU, Upsilon Phi Epsilon and Hack University","who":"Students in any major and at any level.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-07","status":"announced","end":"2027-07-31","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 HackFiesta Miami","kind":"Hackathon","when":"","where":"Expected online (summer edition)","host":"Google Developer Group at FIU and Code Crunch Worldwide","who":"Students in any major and at any level.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-08","status":"announced","end":"2027-08-31","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 HackShells","kind":"Hackathon","when":"","where":"Expected in person in Miami and online","host":"Swift Club at FIU and Google Developer Group at FIU","who":"Students in any major and at any level.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-09","status":"announced","end":"2027-09-30","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"},{"name":"305 EmpowHER","kind":"Hackathon","when":"","where":"Expected in person in Miami and online","host":"Code Crunch","who":"Students in any major. Check for any eligibility rules when registration opens.","note":"Organizers have not posted the date, venue or rules yet. Check the organizer page before you plan.","start":"2027-10","status":"announced","end":"2027-10-31","register":"https://305hackathons.vercel.app","details":"https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series"}];
   const EVENTS = (Array.isArray(EVENTS_RAW) ? EVENTS_RAW : []).map(e => {
     const v = k => String(e && e[k] || '');
     const ev = { name:v('name'), kind:v('kind') || 'Event', when:v('when'), where:v('where'), host:v('host'), who:v('who'), note:v('note'),
-                 end:v('end'), register:safeUrl(e && e.register), details:safeUrl(e && e.details) };
+                 end:v('end'), register:safeUrl(e && e.register), details:safeUrl(e && e.details),
+                 start:/^\d{4}-\d{2}/.test(v('start')) ? v('start') : v('end').slice(0, 7), confirmed:v('status') !== 'announced' };
     ev.hay = [ev.name, ev.kind, ev.when, ev.where, ev.host, ev.who, 'event events hackathon hackathons'].join(' ').toLowerCase();
     return ev;
-  }).filter(e => e.name && e.register && /^\d{4}-\d{2}-\d{2}$/.test(e.end) && NOW < asDate(e.end).getTime() + DAY/2);
+  }).filter(e => e.name && e.register && /^\d{4}-\d{2}-\d{2}$/.test(e.end) && NOW < asDate(e.end).getTime() + DAY/2)
+    .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const monthOf = e => MONTH_NAMES[+e.start.slice(5, 7) - 1] + ' ' + e.start.slice(0, 4);
+  // An announced edition has a month and nothing else yet, and says so.
+  const whenOf = e => e.confirmed ? (e.when || monthOf(e)) : `${monthOf(e)} · date not posted`;
+  const EV_PREVIEW = 2;   // how many the Get ready panel shows before "See all"
   // The skills postings ask for most, counted by the build (SKILLS in build_data.py), for the
   // whole board and for each area. The readout names the top three.
   const SKILLS_RAW = {"all":["Excel","Communication skills","Research"],"byArea":{"Marketing, Communications & PR":["Social media","Communication skills","Microsoft Office"],"Business, Management & Operations":["Excel","Communication skills","Microsoft Office"],"Civil, Structural & Environmental Engineering":["AutoCAD","Communication skills","Microsoft Office"],"Science, Sustainability & Environment":[],"Hospitality, Events, Sports & Entertainment":["Project management","Social media"],"Creative: Media, Design & Production":["Social media","Adobe Creative Cloud"],"Software, IT, Data & AI":["Python","SQL","Research"],"Mechanical, Electrical & Manufacturing Engineering":["Communication skills","Research","Lab experience"],"Health Sciences & Pharmacy":["Excel","PowerPoint","Customer service"],"Finance, Banking & Insurance":["Excel","Communication skills","Machine learning / AI"],"Accounting, Tax & Audit":["Research","Excel"],"Architecture, Construction & Design":["Project management","Communication skills"],"Human Resources & Talent":["Communication skills"],"Mental Health & Social Work":["Spanish","Bilingual"],"Legal":[],"Sales & Business Development":["Tableau / Power BI","Excel","PowerPoint"],"Education, Nonprofit & Community":[],"Skilled Trades, Automotive & Aviation":[]}};
@@ -891,7 +922,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     state.page = Math.min(Math.max(1, state.page|0), pages);
     const from = (state.page - 1) * PAGE, to = Math.min(from + PAGE, list.length);
     const evs = state.page === 1 ? eventsFor(state.q) : [];
-    const note = evs.length ? `<div class="evnote"><span><b>${evs.length === 1 ? '1 hackathon or event' : evs.length + ' hackathons and events'}</b> match ${esc('“' + state.q + '”')}. They sit in Get ready, not in the listings.</span><button type="button" data-open-sheet="ready">Open Get ready</button></div>` : '';
+    const note = evs.length ? `<div class="evnote"><span><b>${evs.length} ${evWord}${evs.length === 1 ? '' : 's'}</b> match ${esc('“' + state.q + '”')}. They are listed apart from the internships.</span><button type="button" data-open-sheet="hack">See all hackathons</button></div>` : '';
     const wrap = $('#cards');
     if (!list.length){
       wrap.innerHTML = note + `<div class="empty"><h3>No internships match.</h3><p>Try a broader search or clear a filter.</p><button type="button" id="empty-reset">Reset filters</button></div>`;
@@ -992,9 +1023,10 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   $('#seg-ready-v').textContent = [EVENTS.length ? `${EVENTS.length} ${evWord}${EVENTS.length === 1 ? '' : 's'}` : '', 'free certifications', 'prompts', 'projects'].filter(Boolean).join(' · ');
   function readySheet(){
     const el = $('#sheet-ready'), guide = state.area && GUIDES[state.area], bench = state.area && BENCH[state.area];
-    const evRows = EVENTS.map((e, i) => `<div class="rr ev"><span class="k">${i ? '' : (evWord === 'hackathon' ? 'Hackathons' : 'Events')}</span>
-      <span class="d"><b>${esc(e.name)}</b>${e.when ? ` · ${esc(e.when)}` : ''}${e.where ? ` · ${esc(e.where)}` : ''}${e.who || e.host ? `<small>${[e.who, e.host ? 'Run by ' + e.host + '.' : ''].filter(Boolean).map(esc).join(' ')}</small>` : ''}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span>
-      <span class="go"><a href="${esc(e.register)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.register))}">Register ↗</a>${e.details ? `<a class="sub" href="${esc(e.details)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.details))}">Event page ↗</a>` : ''}</span></div>`).join('');
+    const evRows = EVENTS.slice(0, EV_PREVIEW).map((e, i) => `<div class="rr ev"><span class="k">${i ? '' : (evWord === 'hackathon' ? 'Hackathons' : 'Events')}</span>
+      <span class="d"><b>${esc(e.name)}</b> · ${esc(whenOf(e))}${e.where ? ` · ${esc(e.where)}` : ''}${e.who ? `<small>${esc(e.who)}</small>` : ''}</span>
+      <span class="go">${evLinks(e)}</span></div>`).join('')
+      + (EVENTS.length > EV_PREVIEW ? `<div class="rr all"><span class="k"></span><button type="button" class="seeall" data-open-sheet="hack">See all ${EVENTS.length} ${evWord}s, by month →</button></div>` : '');
     const areaRows = (guide ? `<div class="rr"><span class="k">${esc(short(state.area))}</span><span class="d">${esc(guide.tip)}</span><span class="go"><a href="${esc(guide.href)}" target="_blank" rel="noopener">${esc(guide.label)} (${esc(guide.meta)}) ↗</a></span></div>` : '')
       + (bench ? `<div class="rr"><span class="k">${guide ? '' : esc(short(state.area))}</span><span class="d">${esc(bench.tip)}</span><span class="go"><a href="${esc(bench.href)}" target="_blank" rel="noopener">${esc(bench.label)} ↗</a></span></div>` : '');
     const suite = SUITE.map(s => `<div class="rr"><span class="k">${esc(s.k)}</span><span class="d">${esc(s.d)}</span><span class="go"><a href="${esc(s.href)}" target="_blank" rel="noopener">BuildersBench ↗</a></span></div>`).join('');
@@ -1003,25 +1035,54 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
       ${evRows}${areaRows}${suite}
     </div>`;
   }
-  let opener = null;
+  function evLinks(e){
+    return `<a href="${esc(e.register)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.register))}">${e.confirmed ? 'Register' : 'Organizer page'} ↗</a>`
+      + (e.confirmed && e.details ? `<a class="sub" href="${esc(e.details)}" target="_blank" rel="noopener" title="Opens ${esc(hostOf(e.details))}">Event page ↗</a>` : '');
+  }
+  // All hackathons: every entry in events.json, by month. Shareable as #events=1.
+  function hackSheet(){
+    const el = $('#sheet-hack'), months = [];
+    EVENTS.forEach(e => { const m = monthOf(e); if (!months.length || months[months.length - 1].m !== m) months.push({ m, list: [] }); months[months.length - 1].list.push(e); });
+    const nConf = EVENTS.filter(e => e.confirmed).length;
+    el.innerHTML = `<div class="sheet-in">
+      <div class="sheet-h"><h2 id="sheet-hack-h"><button type="button" class="hk-back" data-open-sheet="ready">← Get ready</button>All ${evWord}s<small>${EVENTS.length} listed · ${nConf} with a confirmed date</small></h2><button type="button" class="x" data-close aria-label="Close all ${evWord}s">×</button></div>
+      <p class="hk-intro">Open to South Florida students. Not internships, so they never count in the board's numbers. An edition marked "Date not posted" has only a month from the organizers' schedule so far.</p>
+      ${months.map(g => `<h3 class="hk-month">${esc(g.m)}</h3>` + g.list.map(e => `<div class="hk">
+        <h3>${esc(e.name)}${e.confirmed ? '<span class="st ok">Confirmed</span>' : '<span class="st">Date not posted</span>'}</h3>
+        <p>${esc(e.confirmed ? (e.when || '') : '')}${e.confirmed && e.when && e.where ? ' · ' : ''}${esc(e.where)}${e.host ? ` · Run by ${esc(e.host)}` : ''}</p>
+        ${e.who ? `<p>${esc(e.who)}</p>` : ''}${e.note ? `<p class="dim">${esc(e.note)}</p>` : ''}
+        <span class="go">${evLinks(e)}</span></div>`).join('')).join('')}
+    </div>`;
+  }
+  let opener = null, sheetOpen = '';
   function closeSheets(){
+    sheetOpen = '';
     $$('.sheet').forEach(s => { s.hidden = true; });
     $$('.seg[data-sheet]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    writeHash();
   }
   function openSheet(name, from){
     const el = $('#sheet-' + name); if (!el) return;
-    const wasOpen = !el.hidden;
+    // A dock button toggles its panel; a link inside the page only ever opens one.
+    const wasOpen = !el.hidden, fromDock = !!(from && from.classList && from.classList.contains('seg'));
+    if (wasOpen && !fromDock){ const x = el.querySelector('.x'); if (x) x.focus(); return; }
+    // All hackathons lights up Get ready on the dock, so that button closes it too.
+    if (fromDock && name === 'ready' && sheetOpen === 'hack'){ closeSheets(); from.focus(); return; }
     closeSheets();
     if (wasOpen){ if (opener) opener.focus(); return; }
-    if (name === 'ins') insSheet(); else readySheet();
-    el.hidden = false;
-    $$(`.seg[data-sheet="${name}"]`).forEach(b => b.setAttribute('aria-expanded', 'true'));
-    opener = from || $(`.seg[data-sheet="${name}"]`);
+    if (name === 'ins') insSheet(); else if (name === 'hack') hackSheet(); else readySheet();
+    el.hidden = false; el.scrollTop = 0; sheetOpen = name;
+    const seg = name === 'hack' ? 'ready' : name;   // All hackathons belongs to Get ready on the dock
+    $$(`.seg[data-sheet="${seg}"]`).forEach(b => b.setAttribute('aria-expanded', 'true'));
+    if (!(from && from.closest && from.closest('.sheet'))) opener = from || $(`.seg[data-sheet="${seg}"]`);
     const x = el.querySelector('.x'); if (x) x.focus();
+    writeHash();
   }
   $$('.seg[data-sheet]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.sheet, b)));
   $$('.sheet').forEach(s => s.addEventListener('click', e => {
     if (e.target.closest('[data-close]')){ closeSheets(); if (opener) opener.focus(); return; }
+    const sw = e.target.closest('[data-open-sheet]');
+    if (sw){ openSheet(sw.dataset.openSheet, sw); return; }
     const bar = e.target.closest('.bar[data-area]');
     if (bar){ closeSheets(); state.area = bar.dataset.area; refilter(); toList(); }
   }));
@@ -1048,6 +1109,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     ['q','area','hub','county','major','term','level','sort'].forEach(k=>{ if(state[k] && !(k==='sort'&&state[k]==='new')) p.set(k,state[k]); });
     if(state.paid) p.set('paid','1'); if(state.remote) p.set('remote','1'); if(state.bi) p.set('bi','1');
     if(state.page>1) p.set('page',String(state.page));
+    if(typeof sheetOpen !== 'undefined' && sheetOpen === 'hack') p.set('events','1');
     const h=p.toString();
     try{ history.replaceState(null,'', location.pathname+location.search+(h?'#'+h:'')); }catch(e){}
   }
@@ -1091,8 +1153,12 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
 
   // The pay report lives on the insights page now; an old #report=pay link still gets there.
   const goPay = () => location.replace('insights.html#pay');
-  window.addEventListener('hashchange', ()=>{ readHash(); syncInputs(); openId = null; render(); if (state.report) goPay(); });
+  // #events=1 opens All hackathons, so the list can be shared on its own.
+  const wantsEvents = () => { try { return new URLSearchParams(location.hash.slice(1)).get('events') === '1'; } catch(e){ return false; } };
+  window.addEventListener('hashchange', ()=>{ const ev = wantsEvents(); readHash(); syncInputs(); openId = null; render(); if (ev && sheetOpen !== 'hack' && EVENTS.length) openSheet('hack'); else if (!ev && sheetOpen === 'hack') closeSheets(); if (state.report) goPay(); });
+  const evAtLoad = wantsEvents();
   readHash(); syncInputs(); render();
+  if (evAtLoad && EVENTS.length) openSheet('hack');
   if (state.report) goPay();
 })();
 </script>

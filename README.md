@@ -245,14 +245,26 @@ on the dock, with a violet label so they never read as a listing or a paid one, 
 says how many there are. They are not listings: they never enter the lines, the counts, the
 insights page, the history, the ledger or the assistant.
 
+- Get ready previews the next two (`EV_PREVIEW` in the template) and a "See all" button opens
+  **All hackathons**: every entry, grouped by month, each marked Confirmed or "Date not
+  posted". It has a "← Get ready" link back, and Get ready on the dock closes it.
+- `#events=1` opens All hackathons on load, so the list can be shared on its own. The address
+  carries it while the panel is open.
 - A search that names an event ("hackathon", "FIU", a host's name) puts one violet line at
-  the top of the results saying how many match, with a button that opens Get ready. A search
-  for "hackathon" is answered even though no internship matches it.
+  the top of the results saying how many match, with a button that opens All hackathons. A
+  search for "hackathon" is answered even though no internship matches it.
 - The label reads "Hackathons" while every entry's `kind` says hackathon, and "Events" otherwise.
-- `events.json` lists them, and every build reads it. Each entry needs `name`, `register` (an
-  https link) and `end`, the last day it stays up. `kind` (shown as the label, "Event" if
-  blank), `when`, `where`, `host`, `who`, `details` (a second link, "Event page") and `note`
-  (a caveat in smaller type) are optional. Any other field stops the build.
+- `events.json` lists them, one entry per event or edition, and every build reads it and sorts
+  it by `start`. Each entry needs `name`, `register` (an https link) and `end`, the last day it
+  stays up. Optional: `start` (a month, `2027-01`, or a date; the month of `end` if blank),
+  `status` (`confirmed`, the default, or `announced` for an edition with only a month so far),
+  `kind` (shown as the label, "Event" if blank), `when`, `where`, `host`, `who`, `details` (a
+  second link, "Event page", shown for confirmed entries) and `note` (a caveat in smaller type).
+  A confirmed entry's button reads Register; an announced one's reads Organizer page. Any other
+  field stops the build.
+- When organizers post an announced edition's date, venue and sign-up page, set its `status` to
+  `confirmed`, put the real dates in `start`, `end` and `when`, point `register` at the sign-up
+  page, and rebuild.
 - The build leaves out an entry whose `end` has passed and says to take it out of the file.
   The page also hides it at the end of that day, so it never shows a past event even if
   nobody rebuilds.
@@ -263,7 +275,7 @@ insights page, the history, the ledger or the assistant.
   `--max-age 0` keeps the 90-day trim from removing cards, so the run changes only the events
   and the policy hashes in `vercel.json`.
 - Publish only what the organizer has posted. Leave a time or a room out when sources
-  disagree, and say so in `note`. A series with no dates yet is one entry, not one per month.
+  disagree, and say so in `note`. An edition with only a month is `announced`, never `confirmed`.
 
 ## South Florida industries
 
