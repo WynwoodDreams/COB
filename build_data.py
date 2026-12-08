@@ -1738,6 +1738,53 @@ def print_stats(out, items):
     print(collections.Counter(tuple(x['term']) for x in out).most_common(12))
     print(collections.Counter(m for x in out for m in x['majors']).most_common(50))
 
+def write_pages(a, out, changes):
+    """Render the board, the insights page and the assistant page, and the CSP that pins them.
+
+    With --as-published the board is not rendered: index.html is read back as it is, so its
+    CSP hashes, and the listings it shows, stay exactly what is deployed.
+    """
+    if a.out != '-':
+        ins = insights_for(out)
+        if a.as_published:
+            html = open(a.data, encoding='utf-8').read()
+            print(f"left {a.data} as published ({len(out)} cards); insights are drawn from it unchanged")
+        else:
+            events, events_ended = load_events(a.events, upgrade=not a.keep_http)
+            if events or events_ended:
+                print(f"events: {len(events)} up from {a.events}" + (": " + "; ".join(f"{e['name'][:40]} until {e['end']}" for e in events) if events else ""))
+                if events_ended: print(f"  {len(events_ended)} event(s) already ended, take them out of {a.events}: " + "; ".join(f"{e['name'][:40]} ({e['end']})" for e in events_ended))
+            html = render_html(a.template, out, a.date, events, ins)
+            with open(a.out, 'w', encoding='utf-8') as f: f.write(html)
+            print(f"wrote {a.out} ({len(html):,} chars, updated {a.date})")
+        pages = {"/": html, "/index.html": html}
+        if a.insights_out != '-':
+            if a.history != '-':
+                if a.no_snapshot:
+                    hist = json.load(open(a.history, encoding='utf-8')) if os.path.exists(a.history) else []
+                else:
+                    hist = update_history(a.history, snapshot_for(out, ins, changes))
+                    print(f"wrote {a.history} ({len(hist)} snapshot(s), {hist[0]['date']} to {hist[-1]['date']})")
+                visits = load_visits(a.visits)
+                ins["history"] = history_series(hist, visits)
+                if visits: print(f"read {len(visits)} day(s) of visits from {a.visits}")
+            ihtml = render_insights(a.insights_template, ins, a.date)
+            with open(a.insights_out, 'w', encoding='utf-8') as f: f.write(ihtml)
+            print(f"wrote {a.insights_out} ({len(ihtml):,} chars)")
+            pages.update({"/insights": ihtml, "/insights.html": ihtml})
+        if a.assistant_out != '-':
+            ahtml = render_assistant(a.assistant_template, a.date)
+            with open(a.assistant_out, 'w', encoding='utf-8') as f: f.write(ahtml)
+            print(f"wrote {a.assistant_out} ({len(ahtml):,} chars)")
+            pages.update({"/assistant": ahtml, "/assistant.html": ahtml})
+        headers_path = a.headers or os.path.join(os.path.dirname(os.path.abspath(a.out)), 'vercel.json')
+        if headers_path != '-':
+            with open(headers_path, 'w', encoding='utf-8') as f:
+                json.dump(security_headers(pages), f, indent=2); f.write("\n")
+            print(f"wrote {headers_path} (CSP pinned to each page's inline script and style)")
+
+
+
 def main(argv=None):
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1767,6 +1814,9 @@ def main(argv=None):
     ap.add_argument("--report-out", metavar="PATH", help="with --report, also write the summary to PATH (Markdown)")
     ap.add_argument("--visits", default=os.path.join(here, "visits.json"), help="page views recorded by record_visits.py, for the insights page ('-' to skip)")
     ap.add_argument("--no-snapshot", action="store_true", help="redraw the pages from the history as it is, without adding today's snapshot (the weekly visits job)")
+    ap.add_argument("--as-published", action="store_true",
+                    help="with --data index.html: leave the board exactly as published and redraw only the insights and assistant pages "
+                         "and vercel.json from it. Nothing is dropped, archived or added to the ledger or the history (the weekly visits job)")
     ap.add_argument("--insights-out", default=os.path.join(here, "insights.html"), help="the insights page (default: insights.html next to this script); '-' to skip")
     ap.add_argument("--assistant-template", default=os.path.join(here, "assistant_template.html"))
     ap.add_argument("--assistant-out", default=os.path.join(here, "assistant.html"), help="the assistant page (default: assistant.html next to this script); '-' to skip")
@@ -1796,6 +1846,12 @@ def main(argv=None):
     for area, _ in a.sheet:
         if area not in SPOT_AREAS: ap.error(f"--sheet: unknown area {area!r}; one of: " + "; ".join(SPOT_AREAS))
     if not a.xlsx and not a.data and not a.sheet: ap.error("give a spreadsheet path, --sheet AREA PATH or --data data.json")
+    if a.as_published:
+        if not a.data or not re.search(r"\.html?$", a.data, re.I) or a.xlsx or a.sheet or a.merge or a.relink:
+            ap.error("--as-published takes only --data index.html, the board as published")
+        if a.out != '-' and os.path.abspath(a.out) != os.path.abspath(a.data):
+            ap.error("--as-published leaves the board as it is, so --out must be the same page as --data (or '-')")
+        a.no_snapshot = True
     cutoff = (TODAY - dt.timedelta(days=a.max_age)).strftime("%Y-%m-%d") if a.max_age else ""
     gone = []   # (why, card) for every published card this build drops or replaces
     unshown = []   # (why, card) for every row this build read but never put on the board
@@ -1807,6 +1863,11 @@ def main(argv=None):
         out = load_cards(a.data)
         items, skipped = out, 0
         print(f"loaded {len(out)} cards from {a.data}")
+        if a.as_published:
+            # Between exports the board is never rewritten, so no drop runs here. The page itself
+            # takes down a listing past its deadline, an ended featured placement and an ended event.
+            write_pages(a, out, changes)
+            return
         if a.max_age:
             out, stale = drop_stale(out, cutoff)
             record(f"last posted before {cutoff}", stale)
@@ -1939,41 +2000,7 @@ def main(argv=None):
         with open(os.path.join(os.path.dirname(os.path.abspath(a.json)), 'check.txt'), 'w', encoding='utf-8') as f:
             for x in sorted(out, key=lambda x: x['cat']):
                 f.write(f"{x['cat'][:30]:30} | {x['company'][:22]:22} | {x['title'][:55]:55} | {x['level'][:8]:8} | {x['pay'][:14]:14} | {x['flag'][:10]:10} | {x['count']} | {','.join(x['majors'])[:60]}\n")
-    if a.out != '-':
-        events, events_ended = load_events(a.events, upgrade=not a.keep_http)
-        if events or events_ended:
-            print(f"events: {len(events)} up from {a.events}" + (": " + "; ".join(f"{e['name'][:40]} until {e['end']}" for e in events) if events else ""))
-            if events_ended: print(f"  {len(events_ended)} event(s) already ended, take them out of {a.events}: " + "; ".join(f"{e['name'][:40]} ({e['end']})" for e in events_ended))
-        ins = insights_for(out)
-        html = render_html(a.template, out, a.date, events, ins)
-        with open(a.out, 'w', encoding='utf-8') as f: f.write(html)
-        print(f"wrote {a.out} ({len(html):,} chars, updated {a.date})")
-        pages = {"/": html, "/index.html": html}
-        if a.insights_out != '-':
-            if a.history != '-':
-                if a.no_snapshot:
-                    hist = json.load(open(a.history, encoding='utf-8')) if os.path.exists(a.history) else []
-                else:
-                    hist = update_history(a.history, snapshot_for(out, ins, changes))
-                    print(f"wrote {a.history} ({len(hist)} snapshot(s), {hist[0]['date']} to {hist[-1]['date']})")
-                visits = load_visits(a.visits)
-                ins["history"] = history_series(hist, visits)
-                if visits: print(f"read {len(visits)} day(s) of visits from {a.visits}")
-            ihtml = render_insights(a.insights_template, ins, a.date)
-            with open(a.insights_out, 'w', encoding='utf-8') as f: f.write(ihtml)
-            print(f"wrote {a.insights_out} ({len(ihtml):,} chars)")
-            pages.update({"/insights": ihtml, "/insights.html": ihtml})
-        if a.assistant_out != '-':
-            ahtml = render_assistant(a.assistant_template, a.date)
-            with open(a.assistant_out, 'w', encoding='utf-8') as f: f.write(ahtml)
-            print(f"wrote {a.assistant_out} ({len(ahtml):,} chars)")
-            pages.update({"/assistant": ahtml, "/assistant.html": ahtml})
-        headers_path = a.headers or os.path.join(os.path.dirname(os.path.abspath(a.out)), 'vercel.json')
-        if headers_path != '-':
-            with open(headers_path, 'w', encoding='utf-8') as f:
-                json.dump(security_headers(pages), f, indent=2); f.write("\n")
-            print(f"wrote {headers_path} (CSP pinned to each page's inline script and style)")
-
+    write_pages(a, out, changes)
 
 if __name__ == "__main__":
     main()

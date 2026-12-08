@@ -381,7 +381,8 @@ insights page is drawn from it, through `history_series` in `build_data.py`.
   can skip it with `--history -`.
 - The file was backfilled from every past `index.html` in git, one snapshot per day the board
   changed, back to the first board on Sep 10, 2026, so the record starts there.
-- A build that should not add a line (the weekly visits job) passes `--no-snapshot`.
+- A build that should not add a line passes `--no-snapshot`; the weekly visits job passes
+  `--as-published`, which implies it.
 - A quarter's "postings" counts listings by the month each was posted, taking the highest
   count any build saw for that month, so it is not inflated by how often the board was
   rebuilt and survives the 90-day trim.
@@ -572,8 +573,12 @@ drawn over each bar) and shows each quarter's visits in the table.
   deleted. Paths count as `board` (`/`, `/index.html`), `insights` (`/insights.html`),
   `assistant` (`/assistant.html`) or `other`.
 - `.github/workflows/visits.yml` runs it every Monday at 8:17 ET on GitHub's servers, then
-  rebuilds `insights.html` with `--no-snapshot` (the board's "updated" date and the history
-  file are left as they are, since no listing changed) and commits. The Actions tab shows
+  rebuilds `insights.html` with `--as-published` and commits. That flag reads the board back
+  from `index.html` and leaves it exactly as deployed: no deadline, term, age or featured drop
+  runs between exports (the page itself takes down a listing the day after its deadline), and
+  the board's "updated" date, the history, the ledger and the archive are left as they are,
+  since no listing changed. If the board or the assistant page still comes out different, the
+  run stops rather than commit it. The Actions tab shows
   each run with the week's numbers in its summary, and GitHub emails you if a run fails.
 
 Setting it up, once:
