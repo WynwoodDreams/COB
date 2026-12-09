@@ -133,6 +133,17 @@ CATEGORY_OVERRIDES = [
  (r"^Southern Poverty Law", r"digital|design", "Creative: Media, Design & Production"),   # "Law" in the name read as legal
  (r"^WGI$", r"geomatics", "Civil, Structural & Environmental Engineering"),       # surveying
  (r"^Holland America", r"travel sourcing", "Business, Management & Operations"),
+ (r"^Teva Pharmaceuticals", r"automation & robotics", "Mechanical, Electrical & Manufacturing Engineering"),
+ (r"^Teva Pharmaceuticals", r"^quality control intern", "Science, Sustainability & Environment"),   # lab QC: HPLC, microbial ID, impurities
+ (r"^Kimley-Horn", r"^structural intern", "Civil, Structural & Environmental Engineering"),
+ (r"^EAC Consulting", r"^summer intern$", "Civil, Structural & Environmental Engineering"),   # infrastructure engineering
+ (r"^Elite Integrated Performance", r"digital media production", "Creative: Media, Design & Production"),
+ (r"^Elite Integrated Performance", r"exercise & sport science", "Health Sciences & Pharmacy"),
+ (r"^Miami Dade County$", r"^college intern", "Business, Management & Operations"),   # one posting for every county department
+ (r"^Moss$", r"^CSS internship", "Business, Management & Operations"),             # rotates through HR, IT, finance, marketing
+ (r"^Environment for the Americas", r"fish and feathers", "Science, Sustainability & Environment"),   # National Park Service, Everglades
+ (r"^Caesars Entertainment", r"^intern$", "Hospitality, Events, Sports & Entertainment"),   # casino hospitality rotation
+ (r"^Florida Panthers", r"summer internship program", "Hospitality, Events, Sports & Entertainment"),   # every department of the team
 ]
 
 def classify(title, desc, company=''):
@@ -359,7 +370,7 @@ def clean_loc(l):
 COMMISSION = re.compile(r"commission[- ]based|commission[- ]only|100% commission|plus commission|\+ ?commissions?|"
                         r"earn(?:s|ed|ing)? commissions?|commissions? (?:per|from)\b|uncapped commission|"
                         r"performance[- ]based commission|(?:pay|salary|rate|base) (?:plus|and) commission|commission (?:eligible|structure|pay)", re.I)
-JUNK_PAY = re.compile(r"^(up to |from )?\$[0-4](\.\d+)?/(mo|wk|yr|hr)$", re.I)   # "Up to $1/mo" is a placeholder, not pay
+JUNK_PAY = re.compile(r"^(up to |from )?\$[0-4](\.\d+)?/(mo|wk|yr|hr|day)$", re.I)   # "Up to $1/mo" or "$1 a day" is a placeholder, not pay
 # A figure that cannot mean what its unit says: "$100 a year" is a placeholder, and "$19 a
 # week" is an hourly rate filed under the wrong unit (NBCUniversal, Nov 20). Either sends
 # the build to the description for the real figure.
@@ -390,7 +401,7 @@ def level_for(title, desc):
     t = title + " " + desc[:3000]
     if re.search(r"law school|\b2L\b|\bJ\.?D\.? candidate|law student", t, re.I): return "Law school"
     if re.search(r"pharm\.?d|doctor of pharmacy|pharmacy (pre-grad )?intern", title + " " + desc[:1500], re.I): return "Pharmacy (PharmD)"
-    if re.search(r"registered mental health|registered clinical|RMHCI|LMHC|\bLPC\b|\bMSW\b|school psychologist|counselor intern|therapist intern|Master'?s? Summer Internship|graduate-level|graduate students? only|doctoral|Ph\.?D|supervised clinical|veterinarian", title + " " + desc[:800], re.I): return "Graduate"
+    if re.search(r"registered mental health|registered clinical|RMHCI|LMHC|\bLPC\b|\bMSW\b|school psychologist|health service psychology|counselor intern|therapist intern|Master'?s? Summer Internship|graduate-level|graduate students? only|doctoral|Ph\.?D|supervised clinical|veterinarian", title + " " + desc[:800], re.I): return "Graduate"
     if re.search(r"high school student", t, re.I) and not re.search(r"high school diploma", t, re.I): return "High school"
     return "Undergraduate"
 
@@ -967,6 +978,8 @@ EXCLUDED = [
  (r"^CMC Therapy", r"registered intern or licensed", "hires licensed counselors; not a student internship"),
  (r"^Marriage and Family Services", r"licensed/registered intern", "hires licensed counselors; not a student internship"),
  (r"^L\.I\.F\.E Center", r"^licensed mental health counselor", "hires licensed counselors; not a student internship"),
+ (r"^Planate Management", r"it operations intern", "the job is in Orlando; Indeed filed it under Florida City"),
+ (r"^MAPEI", r"^mechanical engineer, intern", "the job is at the West Chicago, Illinois plant; Indeed filed it under Deerfield Beach"),
 ]
 
 def drop_excluded(out):
