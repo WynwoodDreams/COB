@@ -1,6 +1,6 @@
 {
 "source": "Vercel Web Analytics, production only, page views by day",
-"updated": "2026-12-01",
+"updated": "2026-12-15",
 "days": {
 "2026-10-06": {
 "board": 21,
@@ -395,6 +395,104 @@
 "visitors": 7
 },
 "2026-12-01": {
+"board": 8,
+"insights": 0,
+"assistant": 2,
+"other": 0,
+"visitors": 6
+},
+"2026-12-02": {
+"board": 12,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 7
+},
+"2026-12-03": {
+"board": 3,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 2
+},
+"2026-12-04": {
+"board": 2,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 2
+},
+"2026-12-05": {
+"board": 0,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 0
+},
+"2026-12-06": {
+"board": 4,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 1
+},
+"2026-12-07": {
+"board": 2,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 2
+},
+"2026-12-08": {
+"board": 8,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 7
+},
+"2026-12-09": {
+"board": 5,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 3
+},
+"2026-12-10": {
+"board": 6,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 3
+},
+"2026-12-11": {
+"board": 0,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 0
+},
+"2026-12-12": {
+"board": 4,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 4
+},
+"2026-12-13": {
+"board": 2,
+"insights": 0,
+"assistant": 0,
+"other": 0,
+"visitors": 1
+},
+"2026-12-14": {
+"board": 6,
+"insights": 0,
+"assistant": 2,
+"other": 0,
+"visitors": 8
+},
+"2026-12-15": {
 "board": 0,
 "insights": 0,
 "assistant": 0,
