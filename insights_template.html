@@ -391,7 +391,7 @@ code{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--pa
     <h2>How these numbers are <em>made</em></h2>
     <ul>
       <li>Everything here is counted from the listings on <a href="./">the board</a> at the time it was last updated. No survey, no outside data. The board keeps postings for 90 days, so this is a 90-day window.</li>
-      <li><b>Pay</b> counts internships that quote an <b>hourly</b> figure. A range counts as its midpoint; yearly or monthly figures and entry-level jobs are left out. A group needs 5 hourly listings to get a bar.</li>
+      <li><b>Pay</b> counts internships and apprenticeships that quote an <b>hourly</b> figure. A range counts as its midpoint; yearly or monthly figures and entry-level jobs are left out. A group needs 5 hourly listings to get a bar.</li>
       <li><b>New</b> compares the last 14 days with the 14 before. Up or down by 15% or more moves the reading.</li>
       <li><b>Skills</b> are counted once per listing, from a fixed list, so a posting that says "Excel" three times counts once.</li>
       <li><b>Over time</b> comes from <code>history.json</code> in the repo: every update of the board adds one line of figures, so quarters and years can be compared. It starts the day the board first went up.</li>
@@ -430,9 +430,9 @@ code{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--pa
   $('#read-txt').textContent = `${P.new14} new in the last two weeks ${read==='flat' ? 'against' : read==='up' ? 'vs' : 'vs'} ${P.prev14} in the two before.` + (top ? ` ${top[0]} is ${pct(top[1], P.open)}% of what's open.` : '');
 
   const cells = [
-    { k:'Open listings', v:`${P.open}<small>${P.openings} openings</small>`, s: P.jobs ? `${P.interns} internships · ${plural(P.jobs,'entry-level job')}` : plural(P.interns,'internship') },
+    { k:'Open listings', v:`${P.open}<small>${P.openings} openings</small>`, s: [plural(P.interns - (P.apprentices||0),'internship'), P.apprentices ? plural(P.apprentices,'apprenticeship') : '', P.jobs ? plural(P.jobs,'entry-level job') : ''].filter(Boolean).join(' · ') },
     { k:'New · 7d / 14d / 30d', v:`<em>${P.new7}</em><span class="sep">/</span>${P.new14}<span class="sep">/</span>${P.new30}`, s: read==='down' ? `<span class="dn">▼</span> ${P.prev14} the prior 14 days` : read==='up' ? `▲ ${P.prev14} the prior 14 days` : `${P.prev14} the prior 14 days` },
-    { k:'Median pay', v: P.medHr != null ? `<em>${fmt$(P.medHr)}/hr</em>` : '—', s:`${P.hourlyN} internships quote hourly` },
+    { k:'Median pay', v: P.medHr != null ? `<em>${fmt$(P.medHr)}/hr</em>` : '—', s:`${P.hourlyN} listings quote hourly` },
     { k:'List pay', v:`${pct(P.payListed, P.open)}%`, s:`${P.payListed} of ${P.open} say what they pay`, meter: pct(P.payListed, P.open) },
     { k:'Employers', v:`${P.employers}`, s:`across ${plural(P.areas.length,'area')}` },
     { k:'Remote or hybrid', v:`${P.remote}<small>${pct(P.remote,P.open)}%</small>`, s:`${P.bilingual} mention Spanish or bilingual` },
@@ -443,7 +443,7 @@ code{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--pa
   // ----- pay -----
   const all = PAY.all;
   $('#pay-hero-v').textContent = all ? fmt$(all.med) + '/hr' : 'No data';
-  $('#pay-hero-s').textContent = all ? `median across the ${all.n} internships that quote an hourly rate, out of ${P.interns} on the board · middle half ${fmt$(all.lo)}–${fmt$(all.hi)}` : '';
+  $('#pay-hero-s').textContent = all ? `median across the ${all.n} listings that quote an hourly rate, out of ${P.interns} on the board · middle half ${fmt$(all.lo)}–${fmt$(all.hi)}` : '';
   const VIEWS = {
     areas:     { key:'area',     hash:'area',  hint:'Click an area to see its listings' },
     counties:  { key:'county',   hash:'county',hint:'Click a county to filter the board to it' },

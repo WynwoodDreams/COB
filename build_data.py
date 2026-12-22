@@ -39,13 +39,33 @@ SPOT_AREAS = collections.OrderedDict([
 # Areas that used to be spotlights. A card still filed under one is sent back through the
 # title classifier in finalize(), so it lands where it would have before the spotlight:
 # cyber and help-desk titles in Software, IT, Data & AI, "Cyber Risk Services" in Audit.
-RETIRED_AREAS = {"Cybersecurity", "IT Support / Help Desk"}
+RETIRED_AREAS = {"Cybersecurity", "IT Support / Help Desk", "Apprenticeships"}   # the last was an area for a day, then a type of role
 JOB_LEVEL = "Entry-level job"
-# Apprenticeships have an area of their own, whatever the trade (owner's call, Dec 22, 2026).
-# The title decides, ahead of every other rule and override; finalize() applies it to cards
-# carried over from older builds too.
-APPRENTICE_AREA = "Apprenticeships"
+# An apprenticeship is a type of role, not a field (owner's call, Dec 22, 2026): the title
+# decides (APPRENTICE), finalize() marks the card kind "Apprenticeship", and the switch above
+# the list filters on that. The card itself is filed under its field by APPRENTICE_FIELDS,
+# Skilled Trades unless the title says otherwise.
+APPRENTICE_KIND = "Apprenticeship"
 APPRENTICE = re.compile(r"\bapprentice(s|ships?)?\b", re.I)
+TRADES_AREA = "Skilled Trades, Automotive & Aviation"
+APPRENTICE_FIELDS = [
+ ("Health Sciences & Pharmacy", r"pharm|nurs|medical|dental|radiolog"),
+ ("Software, IT, Data & AI", r"software|developer|\bIT\b|\bdata\b|cyber|\bAI\b"),
+ ("Business, Management & Operations", r"logistics|supply chain|funeral|business|administrat"),
+ ("Mechanical, Electrical & Manufacturing Engineering", r"\bengineer(ing)?\b|\bFSE\b"),
+]
+# The trade shown on an apprenticeship, read from the title and then from the employer's name.
+TRADES = [
+ ("Fire protection", r"sprinkler|fire protection"), ("Plumbing", r"plumb"), ("Pharmacy", r"pharm"),
+ ("Medical imaging", r"\bFSE\b"), ("HVAC", r"hvac|duct|air conditioning|cooling"), ("Elevator", r"elevator"),
+ ("Automotive", r"automotive|ferrari|\bauto\b"), ("Aviation", r"\bA&P\b|sheet ?metal|aircraft|aerospace|aviation|^VSE$"),
+ ("Electrical", r"electric"), ("Beauty", r"stylist|salon|\bhair|barber"), ("Logistics", r"logistics"),
+ ("Funeral services", r"funeral"), ("Butcher", r"butcher"), ("Facilities", r"facilities"), ("Tile", r"\btile"),
+ ("Woodworking", r"woodwork|carpent|cabinet"), ("Surface repair", r"^surface"), ("Natural gas", r"\bgas\b"),
+ ("Security systems", r"^everon|^securitas"),
+]
+def trade_for(title, company):
+    return next((n for text in (title, company) for n, k in TRADES if re.search(k, text, re.I)), "")
 # The board lists internships only (owner's call, Nov 20, 2026). A sheet row or a card the
 # build reads as an entry-level job is dropped and archived. False brings jobs back.
 INTERNSHIPS_ONLY = True
@@ -158,7 +178,7 @@ CATEGORY_OVERRIDES = [
 
 def classify(title, desc, company=''):
     t = title.strip()
-    if APPRENTICE.search(t): return APPRENTICE_AREA
+    if APPRENTICE.search(t): return next((cat for cat, k in APPRENTICE_FIELDS if re.search(k, t, re.I)), TRADES_AREA)
     for co, tk, cat in CATEGORY_OVERRIDES:
         if re.search(co, company, re.I) and re.search(tk, t, re.I): return cat
     if re.search(GENERIC, t, re.I):
@@ -505,6 +525,7 @@ COMPANY_NAMES = {
  "techtronic industries co ltd": "Techtronic Industries (TTI)",
  "baker tilly canada": "Baker Tilly",   # US roles on Baker Tilly's US careers site
  "adswizz": "SiriusXM",   # a SiriusXM brand; the Nov 20 export carries one posting under both names
+    "arete event staffing firm": "Arete Incident Response",   # the posting and its apply link are the cyber firm's
 }
 def company_name(c):
     return COMPANY_NAMES.get(norm_company(c), c)
@@ -594,7 +615,8 @@ def s(v):
     """Coerce a spreadsheet cell to a stripped string ('' for None)."""
     if v is None: return ""
     if isinstance(v, float) and v.is_integer(): v = int(v)
-    return str(v).strip()
+    # control characters a scrape leaves behind ("\x7fSelf-Help") would show as a gap
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b\u2060\ufeff]", "", str(v)).strip()
 
 UPGRADED_HTTP = collections.Counter()
 def url_or_blank(v, upgrade=True):
@@ -958,7 +980,6 @@ def finalize(out, upgrade=True):
         else:
             # a card left in an area that is no longer a spotlight goes back where its title puts it
             if g['cat'] in RETIRED_AREAS: g['cat'] = classify(g['title'], "", g['company'])
-        if APPRENTICE.search(g['title']): g['cat'] = APPRENTICE_AREA
         # Only the spotlight areas mix jobs with internships, so only their cards say which they are.
         if g['cat'] in SPOT_AREAS and not g['kind']: g['kind'] = "Internship"
         # a snippet that only repeats the card's own chip says nothing
@@ -967,6 +988,11 @@ def finalize(out, upgrade=True):
         # An entry-level job keeps its chip wherever it is filed; an internship outside a
         # spotlight area is the default and needs none.
         if g['cat'] not in SPOT_AREAS and g['kind'] != "Job": g.pop('kind', None)
+        g.pop('trade', None); g.pop('added', None)   # both worked out again by every build
+        if APPRENTICE.search(g['title']) and g.get('kind') != "Job":
+            g['kind'] = APPRENTICE_KIND
+            trade = trade_for(g['title'], g['company'])
+            if trade: g['trade'] = trade
     out.sort(key=lambda x: (x['company'].lower(), x['title'].lower()))
     out.sort(key=lambda x: x['posted'], reverse=True)   # stable: newest first, then employer A-Z
     return out
@@ -1392,6 +1418,7 @@ def insights_for(cards):
     pay_all = pay_stats(interns)
     pulse = {
         "open": len(cards), "interns": len(interns), "jobs": len(cards) - len(interns),
+        "apprentices": sum(1 for g in cards if g.get("kind") == APPRENTICE_KIND),
         "openings": sum(int(g.get("count") or 1) for g in cards),
         "employers": len({g["company"] for g in cards}), "areas": len(areas),
         "new7": sum(a <= 7 for a in ages), "new14": new14, "prev14": prev14, "new30": sum(a <= 30 for a in ages),
@@ -1533,6 +1560,18 @@ def update_ledger(path, on, board, gone, unshown):
         else: led[g["id"]]["last"] = max(led[g["id"]]["last"], on)
     write_ledger(path, led)
     return led
+
+def mark_added(cards, led):
+    """Stamp each card with the day it first reached the builds, for the page's "new this week".
+
+    A repost under a new posting id is the same role, so the earliest record of either wins.
+    """
+    first = {}
+    for r in led.values():
+        k = card_key(r["card"]); first[k] = min(first.get(k, r["first"]), r["first"])
+    for g in cards:
+        own = led[g["id"]]["first"] if g["id"] in led else TODAY.isoformat()
+        g["added"] = min(own, first.get(card_key(g), own))
 
 def months_back(d, n):
     y, m = divmod(d.year * 12 + d.month - 1 - n, 12)
@@ -2030,6 +2069,7 @@ def main(argv=None):
         print(f"archived {len(gone)} card(s) to {a.archive} ({len(arc)} record(s) in all): "
               + "; ".join(f"{n} {why}" for why, n in collections.Counter(why for why, _ in gone).most_common()))
 
+    mark_added(out, load_ledger(a.ledger if a.ledger != '-' else os.path.join(here, "ledger.json")))
     if not a.data or os.path.abspath(a.data) != os.path.abspath(a.json):
         with open(a.json, 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False)
         print(f"wrote {a.json} ({os.path.getsize(a.json):,} bytes)")
