@@ -498,7 +498,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
       </span>
       <div>
         <h1>Christian's <span>Opportunity Board</span></h1>
-        <div class="sub">South Florida internships · direct apply links · updated __DATE__</div>
+        <div class="sub">South Florida internships and apprenticeships · direct apply links · updated __DATE__</div>
       </div>
     </div>
     <form class="search" role="search">
@@ -711,11 +711,17 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     { k:'Projects', d:'Portfolio projects across eight career paths, each with a step-by-step roadmap, resume bullets and an interview pitch.', href:BENCH_URL },
   ];
   const planLink = d => BENCH_URL + 'match.html?q=' + encodeURIComponent([d.title, d.snippet, ...d.details].filter(Boolean).join('\n').slice(0, 1500));
-  const AREA_ORDER = ['Accounting, Tax & Audit','Finance, Banking & Insurance','Business, Management & Operations','Sales & Business Development','Marketing, Communications & PR','Software, IT, Data & AI','Cloud & DevOps','Civil, Structural & Environmental Engineering','Mechanical, Electrical & Manufacturing Engineering','Architecture, Construction & Design','Science, Sustainability & Environment','Health Sciences & Pharmacy','Mental Health & Social Work','Legal','Human Resources & Talent','Creative: Media, Design & Production','Hospitality, Events, Sports & Entertainment','Education, Nonprofit & Community','Skilled Trades, Automotive & Aviation'];
+  const AREA_ORDER = ['Accounting, Tax & Audit','Finance, Banking & Insurance','Business, Management & Operations','Sales & Business Development','Marketing, Communications & PR','Software, IT, Data & AI','Cloud & DevOps','Civil, Structural & Environmental Engineering','Mechanical, Electrical & Manufacturing Engineering','Architecture, Construction & Design','Science, Sustainability & Environment','Health Sciences & Pharmacy','Mental Health & Social Work','Legal','Human Resources & Talent','Creative: Media, Design & Production','Hospitality, Events, Sports & Entertainment','Education, Nonprofit & Community','Skilled Trades, Automotive & Aviation','Apprenticeships'];
   // Short names for the rail and the phone strip. The full name stays in the link, the
   // readout and each button's tooltip, so shared #area= links keep working.
   const AREA_SHORT = {'Accounting, Tax & Audit':'Accounting & Tax','Finance, Banking & Insurance':'Finance & Insurance','Business, Management & Operations':'Business & Operations','Sales & Business Development':'Sales','Marketing, Communications & PR':'Marketing & PR','Software, IT, Data & AI':'Software, Data & AI','Cloud & DevOps':'Cloud & DevOps','Civil, Structural & Environmental Engineering':'Civil Engineering','Mechanical, Electrical & Manufacturing Engineering':'Mechanical & Electrical','Architecture, Construction & Design':'Construction & Design','Science, Sustainability & Environment':'Science & Environment','Health Sciences & Pharmacy':'Health Sciences','Mental Health & Social Work':'Mental Health','Legal':'Legal','Human Resources & Talent':'HR & Talent','Creative: Media, Design & Production':'Media & Design','Hospitality, Events, Sports & Entertainment':'Hospitality & Sports','Education, Nonprofit & Community':'Education & Nonprofit','Skilled Trades, Automotive & Aviation':'Skilled Trades'};
   const short = a => AREA_SHORT[a] || a;
+  // What to call a set of listings: internships, apprenticeships, or "listings" when it mixes kinds.
+  const nounFor = list => {
+    const ap = list.filter(d => d.cat === 'Apprenticeships').length;
+    if (list.some(d => d.kind === 'Job') || (ap && ap < list.length)) return 'listing';
+    return ap ? 'apprenticeship' : 'internship';
+  };
   const areas = AREA_ORDER.filter(a => areaCounts.has(a)).concat([...areaCounts.keys()].filter(a => !AREA_ORDER.includes(a)).sort());
 
   // Hackathons and events, from events.json through the build. They are not listings: they live
@@ -884,7 +890,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     const hub = HUB_LABELS.find(h => h.id === state.hub);
     const placeTitle = state.area ? esc(state.area) : '';
     const title = placeTitle ? placeTitle + (qLabel ? ` · ${qLabel}` : '') : (qLabel ? `Results for ${qLabel}` : (hub ? 'Industry' : 'All areas'));
-    const jobs = list.filter(d => d.kind === 'Job').length, n = list.length, noun = jobs ? 'listing' : 'internship';
+    const jobs = list.filter(d => d.kind === 'Job').length, n = list.length, noun = nounFor(list);
     const parts = [`<h2 id="rtitle">${title}</h2>`, `<span><b>${n}</b> ${noun}${n === 1 ? '' : 's'}</span>`];
     if (hub) parts[0] = `<h2 id="rtitle">${title}<button type="button" class="unhub" id="unhub" aria-label="Remove the ${esc(hub.label)} filter" title="Remove this industry filter">${esc(hub.label)} ×</button></h2>`;
     const hq = list.map(d => d.hq).filter(v => v != null);
@@ -922,15 +928,15 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     state.page = Math.min(Math.max(1, state.page|0), pages);
     const from = (state.page - 1) * PAGE, to = Math.min(from + PAGE, list.length);
     const evs = state.page === 1 ? eventsFor(state.q) : [];
-    const note = evs.length ? `<div class="evnote"><span><b>${evs.length} ${evWord}${evs.length === 1 ? '' : 's'}</b> match ${esc('“' + state.q + '”')}. They are listed apart from the internships.</span><button type="button" data-open-sheet="hack">See all hackathons</button></div>` : '';
+    const note = evs.length ? `<div class="evnote"><span><b>${evs.length} ${evWord}${evs.length === 1 ? '' : 's'}</b> match ${esc('“' + state.q + '”')}. They are listed apart from the board.</span><button type="button" data-open-sheet="hack">See all hackathons</button></div>` : '';
     const wrap = $('#cards');
     if (!list.length){
-      wrap.innerHTML = note + `<div class="empty"><h3>No internships match.</h3><p>Try a broader search or clear a filter.</p><button type="button" id="empty-reset">Reset filters</button></div>`;
+      wrap.innerHTML = note + `<div class="empty"><h3>No listings match.</h3><p>Try a broader search or clear a filter.</p><button type="button" id="empty-reset">Reset filters</button></div>`;
     } else {
       wrap.innerHTML = note + list.slice(from, to).map((d, i) => rowHTML(d) + (state.page === 1 && i === Math.min(JOIN_AFTER, to) - 1 ? joinHTML() : '')).join('');
       if (pages > 1) wrap.appendChild(pager(pages));
     }
-    const noun = list.some(d => d.kind === 'Job') ? 'listing' : 'internship';
+    const noun = nounFor(list);
     $('#seg-board-v').textContent = pages > 1 ? `${from + 1}–${to} of ${list.length} ${noun}s` : `${list.length} ${noun}${list.length === 1 ? '' : 's'}`;
     const n = activeCount();
     $('#filter-count').innerHTML = n ? `<span class="on">${n} on</span>` : (filters.classList.contains('collapsed') ? 'show' : 'hide');
@@ -1008,11 +1014,11 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
       <div class="sheet-h"><h2 id="sheet-ins-h">Insights<small>the whole board, updated ${esc(UPDATED)}</small></h2><button type="button" class="x" data-close aria-label="Close insights">×</button></div>
       <div class="tiles">
         <div class="tile"><b>${ALL_HQ.length >= MIN_PAY_N ? money(median(ALL_HQ)) : '·'}</b><span>median hourly pay, from the ${ALL_HQ.length} that state it</span></div>
-        <div class="tile"><b>${payShare}%</b><span>of internships list pay</span></div>
+        <div class="tile"><b>${payShare}%</b><span>of listings state pay</span></div>
         <div class="tile"><b>${emp}</b><span>employers hiring</span></div>
         <div class="tile"><b>${remote}</b><span>remote or hybrid</span></div>
       </div>
-      ${areaPay.length ? `<div class="bars"><h3>Median hourly pay by area, highest first</h3>${areaPay.map(x => `<button type="button" class="bar" data-area="${esc(x.a)}" title="Show the ${x.n} ${esc(x.a)} internships that state hourly pay"><span>${esc(short(x.a))}</span><span class="t"><i></i></span><b>${money(x.med)}</b></button>`).join('')}</div>` : ''}
+      ${areaPay.length ? `<div class="bars"><h3>Median hourly pay by area, highest first</h3>${areaPay.map(x => `<button type="button" class="bar" data-area="${esc(x.a)}" title="Show the ${x.n} ${esc(x.a)} listings that state hourly pay"><span>${esc(short(x.a))}</span><span class="t"><i></i></span><b>${money(x.med)}</b></button>`).join('')}</div>` : ''}
       <a class="more" href="${INSIGHTS_URL}">Open the full insights page: who is hiring most, industries, skills, trends ↗</a>
     </div>`;
     // Bar lengths go through the style property, not an attribute: the page's CSP allows no inline styles.

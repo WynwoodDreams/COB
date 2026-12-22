@@ -41,6 +41,11 @@ SPOT_AREAS = collections.OrderedDict([
 # cyber and help-desk titles in Software, IT, Data & AI, "Cyber Risk Services" in Audit.
 RETIRED_AREAS = {"Cybersecurity", "IT Support / Help Desk"}
 JOB_LEVEL = "Entry-level job"
+# Apprenticeships have an area of their own, whatever the trade (owner's call, Dec 22, 2026).
+# The title decides, ahead of every other rule and override; finalize() applies it to cards
+# carried over from older builds too.
+APPRENTICE_AREA = "Apprenticeships"
+APPRENTICE = re.compile(r"\bapprentice(s|ships?)?\b", re.I)
 # The board lists internships only (owner's call, Nov 20, 2026). A sheet row or a card the
 # build reads as an entry-level job is dropped and archived. False brings jobs back.
 INTERNSHIPS_ONLY = True
@@ -145,33 +150,7 @@ CATEGORY_OVERRIDES = [
  (r"^Caesars Entertainment", r"^intern$", "Hospitality, Events, Sports & Entertainment"),   # casino hospitality rotation
  (r"^Florida Panthers", r"summer internship program", "Hospitality, Events, Sports & Entertainment"),   # every department of the team
  # Dec 22 export (the first to search for apprenticeships)
- (r"^626$", r"skillbridge", "Mechanical, Electrical & Manufacturing Engineering"),
  (r"^Baptist Health", r"radiology tech", "Health Sciences & Pharmacy"),
- (r"^Economy Fire", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^All Pro Electrical", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^DuctMasters", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Whole Foods", r"butcher", "Skilled Trades, Automotive & Aviation"),
- (r"^Mr\. Rooter", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Peoples Gas", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Everon", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^KRW Electric", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Centrali", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^All Year Cooling", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^CJMTI", r"tile", "Skilled Trades, Automotive & Aviation"),
- (r"^Classic Air", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Scuderia", r"technician", "Skilled Trades, Automotive & Aviation"),
- (r"^Southeast Elevator", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^GMEA", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Surface Experts", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Wayne Automatic", r"sprinkler", "Skilled Trades, Automotive & Aviation"),
- (r"^Murgado", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^AAR", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Power Design", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Meisner", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^VSE", r"^apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^City of Fort Lauderdale", r"facilities worker", "Skilled Trades, Automotive & Aviation"),
- (r"^Greenroon|^The Greenroon", r"apprentice", "Skilled Trades, Automotive & Aviation"),
- (r"^Red Market", r"apprentice", "Skilled Trades, Automotive & Aviation"),
  (r"^Elite Integrated", r"media|video", "Creative: Media, Design & Production"),
  (r"^Boats Group", r"revops", "Business, Management & Operations"),
  (r"^Hut 8", r"electrical|mechanical", "Mechanical, Electrical & Manufacturing Engineering"),
@@ -179,6 +158,7 @@ CATEGORY_OVERRIDES = [
 
 def classify(title, desc, company=''):
     t = title.strip()
+    if APPRENTICE.search(t): return APPRENTICE_AREA
     for co, tk, cat in CATEGORY_OVERRIDES:
         if re.search(co, company, re.I) and re.search(tk, t, re.I): return cat
     if re.search(GENERIC, t, re.I):
@@ -602,6 +582,7 @@ def display_title(t):
     t = re.sub(r"(?i)\s*[-–|]\s*\b(" + CITY_RE + r")\b,?\s*FL\s*([-–|])", r" \2", t)
     # trailing bare state: "... (Summer 2027) FL", "... | Florida", "... - South FL"
     t = re.sub(r"(?i)\s*[-–|,]?\s*\b(south\s+)?(FL|Florida)\b\s*$", "", t)
+    t = re.sub(r"\s*\((?:\s*[NSEW]\.?)?\s*\)?$", "", t)   # "(N. Miami)" with its city gone
     t = re.sub(r"\s*\(\s*\)", "", t)
     t = re.sub(r"\s*[-–|,]\s*$", "", t)
     t = re.sub(r"\s{2,}", " ", t).strip(" -–|,")
@@ -977,6 +958,7 @@ def finalize(out, upgrade=True):
         else:
             # a card left in an area that is no longer a spotlight goes back where its title puts it
             if g['cat'] in RETIRED_AREAS: g['cat'] = classify(g['title'], "", g['company'])
+        if APPRENTICE.search(g['title']): g['cat'] = APPRENTICE_AREA
         # Only the spotlight areas mix jobs with internships, so only their cards say which they are.
         if g['cat'] in SPOT_AREAS and not g['kind']: g['kind'] = "Internship"
         # a snippet that only repeats the card's own chip says nothing
