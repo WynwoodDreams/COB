@@ -128,8 +128,9 @@ line. The page number is kept in the address as `#page=N`, and any filter goes b
    The board lists **internships only** (`INTERNSHIPS_ONLY` in `build_data.py`, from Nov 20,
    2026). An entry-level job, whether from a sheet or a card the build reads as one, is dropped
    and archived; set the flag to `False` to bring jobs back.
-   Apprenticeships and trainee programmes stay on the board (from Dec 22, 2026), filed under
-   their trade; plain jobs, booth rentals and sales recruiting are kept out with `EXCLUDED`. Useful flags:
+   Apprenticeships and trainee programmes stay on the board (from Dec 22, 2026), in their
+   own **Apprenticeships** area whatever the trade: a title that says apprentice or
+   apprenticeship goes there (`APPRENTICE` in `build_data.py`), ahead of every other rule. Plain jobs, booth rentals and sales recruiting are kept out with `EXCLUDED`. Useful flags:
 
    - `--date "Oct 1, 2026"` to set the "updated" label yourself
    - `--max-age 0` to keep postings older than 90 days. The build drops them by
