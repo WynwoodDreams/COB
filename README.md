@@ -14,13 +14,15 @@ The board is built so internships get the screen and everything else waits one t
 (since Dec 1, 2026; before that each listing was a tall card, and one fitted on a laptop
 screen).
 
-- **One line per internship**: role, employer, where, term, pay and how long ago it was posted,
+- **One line per listing**: role, employer, where, pay ("Not listed" when the posting is silent) and how long ago it was posted,
   under column headings that sort the board (Role and Employer A to Z, Pay highest first,
   Posted newest first). Ten fit on a 1180 by 760 laptop screen and six on a phone. Clicking a
   line opens it in place: the chips, the summary, what the posting asks for, the majors it is
   aimed at, every location, the source line, and Apply. One line is open at a time, and the
   line you clicked keeps its place on the screen when the one above it closes.
-- **Tags on the line** carry what should not wait for a click: FEATURED (paid, see below), the
+- **Tags on the line** carry what should not wait for a click: FEATURED (paid, see below), an
+  apprenticeship's trade and the term (each only when the title does not already say it), a level
+  other than undergraduate, the
   posting's own deadline ("closes Dec 4"), a language ("Spanish req." when required), and a
   flag such as "Commission-based".
 - **The readout** above the board says what the current view adds up to: how many
@@ -29,7 +31,17 @@ screen).
   build (`readout_skills` in `build_data.py`, `__SKILLS__` in the template); requirements such
   as a GPA are left out. A tech area's guide and BuildersBench link sit at its right end, with
   Copy link and Reset.
-- **The area rail** lists every area with its count, under short names (`AREA_SHORT` in the
+- **The type switch** (All, Internships, Apprenticeships) sits above the list and cuts across every
+  area: an apprenticeship is a type of role (`kind` on the card), filed under its own field. The
+  choice is kept as `#type=apprenticeship`. `#area=Apprenticeships`, an area for one day in
+  December 2026, still opens it.
+- **New this week** shows what reached the board in the last seven days (`added`, the first day the
+  ledger saw the role), whenever the employer posted it. On a phone it is a chip in the area strip.
+  It hides when nothing is new. **Posted this week** in the filters goes by the employer's own date.
+  There is no Level menu, because nearly every listing is undergraduate; `#level=` links from the
+  insights page still work and show a tag to remove them.
+- **Color:** green marks pay and things to click. Employer names are light gray.
+- **The area rail** lists every area with its count, biggest first within the type picked, under short names (`AREA_SHORT` in the
   template). The full name stays in the address, the readout and each button's tooltip, so
   shared `#area=` links keep working.
 - **The dock** along the bottom edge holds everything that is not a listing: Board (the count
@@ -128,9 +140,10 @@ line. The page number is kept in the address as `#page=N`, and any filter goes b
    The board lists **internships only** (`INTERNSHIPS_ONLY` in `build_data.py`, from Nov 20,
    2026). An entry-level job, whether from a sheet or a card the build reads as one, is dropped
    and archived; set the flag to `False` to bring jobs back.
-   Apprenticeships and trainee programmes stay on the board (from Dec 22, 2026), in their
-   own **Apprenticeships** area whatever the trade: a title that says apprentice or
-   apprenticeship goes there (`APPRENTICE` in `build_data.py`), ahead of every other rule. Plain jobs, booth rentals and sales recruiting are kept out with `EXCLUDED`. Useful flags:
+   Apprenticeships and trainee programmes stay on the board (from Dec 22, 2026). A title
+   that says apprentice or apprenticeship marks the card as one (`APPRENTICE` in `build_data.py`).
+   `APPRENTICE_FIELDS` files it under an area, Skilled Trades by default, and `TRADES` names the
+   trade shown on it; add a line there when a new export brings one it does not know. Plain jobs, booth rentals and sales recruiting are kept out with `EXCLUDED`. Useful flags:
 
    - `--date "Oct 1, 2026"` to set the "updated" label yourself
    - `--max-age 0` to keep postings older than 90 days. The build drops them by
