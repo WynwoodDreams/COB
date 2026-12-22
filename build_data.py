@@ -144,6 +144,37 @@ CATEGORY_OVERRIDES = [
  (r"^Environment for the Americas", r"fish and feathers", "Science, Sustainability & Environment"),   # National Park Service, Everglades
  (r"^Caesars Entertainment", r"^intern$", "Hospitality, Events, Sports & Entertainment"),   # casino hospitality rotation
  (r"^Florida Panthers", r"summer internship program", "Hospitality, Events, Sports & Entertainment"),   # every department of the team
+ # Dec 22 export (the first to search for apprenticeships)
+ (r"^626$", r"skillbridge", "Mechanical, Electrical & Manufacturing Engineering"),
+ (r"^Baptist Health", r"radiology tech", "Health Sciences & Pharmacy"),
+ (r"^Economy Fire", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^All Pro Electrical", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^DuctMasters", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Whole Foods", r"butcher", "Skilled Trades, Automotive & Aviation"),
+ (r"^Mr\. Rooter", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Peoples Gas", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Everon", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^KRW Electric", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Centrali", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^All Year Cooling", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^CJMTI", r"tile", "Skilled Trades, Automotive & Aviation"),
+ (r"^Classic Air", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Scuderia", r"technician", "Skilled Trades, Automotive & Aviation"),
+ (r"^Southeast Elevator", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^GMEA", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Surface Experts", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Wayne Automatic", r"sprinkler", "Skilled Trades, Automotive & Aviation"),
+ (r"^Murgado", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^AAR", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Power Design", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Meisner", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^VSE", r"^apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^City of Fort Lauderdale", r"facilities worker", "Skilled Trades, Automotive & Aviation"),
+ (r"^Greenroon|^The Greenroon", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Red Market", r"apprentice", "Skilled Trades, Automotive & Aviation"),
+ (r"^Elite Integrated", r"media|video", "Creative: Media, Design & Production"),
+ (r"^Boats Group", r"revops", "Business, Management & Operations"),
+ (r"^Hut 8", r"electrical|mechanical", "Mechanical, Electrical & Manufacturing Engineering"),
 ]
 
 def classify(title, desc, company=''):
@@ -980,6 +1011,17 @@ EXCLUDED = [
  (r"^L\.I\.F\.E Center", r"^licensed mental health counselor", "hires licensed counselors; not a student internship"),
  (r"^Planate Management", r"it operations intern", "the job is in Orlando; Indeed filed it under Florida City"),
  (r"^MAPEI", r"^mechanical engineer, intern", "the job is at the West Chicago, Illinois plant; Indeed filed it under Deerfield Beach"),
+ # Dec 22 export
+ (r"^Ouidad Salon", r"booth", "a chair rental for licensed stylists, not a job or apprenticeship"),
+ (r"^Blo Blow Dry", r"senior stylist", "a senior stylist job, not an internship or apprenticeship"),
+ (r"^CG Financial", r"asesor financiero", "commission financial-sales recruiting, not an internship"),
+ (r"^JEM1030", r"asesor financiero", "commission financial-sales recruiting, not an internship"),
+ (r"^Daniferrerpfs", r"marketing assistant", "commission financial-sales recruiting, not an internship"),
+ (r"^MDF Planning", r"sales and marketing assistant", "commission financial-sales recruiting, not an internship"),
+ (r"^The Color Cove", r"hair stylist", "an entry-level stylist job, not an apprenticeship"),
+ (r"^Natural and Relaxed", r"hair stylist assistant", "a job for licensed cosmetologists, not an apprenticeship"),
+ (r"^Sanitas", r"licensed or registered intern", "hires licensed counselors; not a student internship"),
+ (r"^Quality Blinds", r"installation assistant", "a part-time installer job, not an apprenticeship"),
 ]
 
 def drop_excluded(out):
