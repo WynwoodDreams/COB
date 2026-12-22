@@ -74,11 +74,11 @@ a{color:inherit} button{font:inherit;color:inherit;cursor:pointer}
 .bbar .go{margin-left:auto;flex:none;color:var(--amber);font-weight:600}
 
 /* ---------- header: one row, title left, search right ---------- */
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding:4px 0 10px}
-.title{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 380px}
-/* Sibling of the BuildersBench mark: glowing nodes on thin links, turning slowly. */
-.mark{flex:none;width:46px;height:46px;color:var(--amber);filter:drop-shadow(0 0 6px var(--amber-glow))}
-.mark svg{width:100%;height:100%;overflow:visible;transform-origin:50% 50%;animation:markspin 12s linear infinite}
+.head{padding:2px 0 8px}
+.title{display:flex;align-items:center;gap:10px;min-width:0}
+/* Sibling of the BuildersBench mark: nodes on thin links, held still so the listings lead. */
+.mark{flex:none;width:36px;height:36px;color:var(--amber)}
+.mark svg{width:100%;height:100%;overflow:visible}
 .mark .link{stroke:currentColor;stroke-width:.7;stroke-linecap:round;fill:none}
 .mark .ring{opacity:.6}
 .mark .spokes{opacity:.95}
@@ -86,17 +86,12 @@ a{color:inherit} button{font:inherit;color:inherit;cursor:pointer}
 .mark .n0{stop-color:var(--ink);stop-opacity:1}
 .mark .n1{stop-color:var(--amber);stop-opacity:.9}
 .mark .n2{stop-color:var(--amber);stop-opacity:0}
-@keyframes markspin{to{transform:rotate(360deg)}}
-.head h1{font-family:var(--sans);font-weight:800;letter-spacing:-.03em;font-size:clamp(20px,2.3vw,27px);margin:0;line-height:1.1}
+.head h1{font-family:var(--sans);font-weight:800;letter-spacing:-.03em;font-size:clamp(19px,1.9vw,23px);margin:0;line-height:1.15}
 .head h1 span{color:var(--amber)}
-/* No whitespace before ::after, so the caret cannot wrap away from the last word. */
-.head h1::after{content:'';display:inline-block;width:.5ch;height:.86em;margin-left:.12em;vertical-align:-.08em;
-  background:var(--amber);box-shadow:0 0 14px var(--amber-glow);animation:caret 1.1s steps(2,end) infinite}
-@keyframes caret{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
-.head .sub{font-family:var(--mono);font-size:12px;color:var(--mute);margin-top:4px}
+.head .sub{font-family:var(--mono);font-size:12px;color:var(--mute);margin-top:2px}
 
 /* search */
-.search{position:relative;flex:0 1 430px;min-width:240px;margin:0}
+.search{position:relative;order:1;flex:1 1 220px;min-width:0;margin:0}
 .search input{width:100%;min-width:0;background:var(--panel);border:1px solid var(--rule-2);color:var(--ink);border-radius:10px;padding:9px 36px;font-size:14px;font-family:var(--sans);line-height:1.3}
 .search input::placeholder{color:var(--dim)}
 .search input:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 3px var(--amber-dim)}
@@ -108,17 +103,16 @@ a{color:inherit} button{font:inherit;color:inherit;cursor:pointer}
 .search button.clear.show{display:flex}
 .ftog{display:none}
 
-/* ---------- the readout: what the current view adds up to ---------- */
-.readout{display:flex;align-items:center;gap:8px 16px;padding:8px 8px 8px 16px;border:1px solid var(--rule);border-radius:10px;
-  background:linear-gradient(90deg,rgba(0,227,123,.09),rgba(0,227,123,.025) 55%,transparent);font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+/* ---------- the readout: one quiet line over the columns saying what the view adds up to ---------- */
+.readout{display:flex;align-items:center;gap:8px 16px;min-height:30px;margin:0 0 4px;padding:0 0 0 12px;font-family:var(--mono);font-size:12.5px;color:var(--mute)}
 .ro{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
 .readout .tools{flex:none;display:flex;align-items:center;gap:2px}
-.tb{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid transparent;color:var(--mute);border-radius:6px;padding:6px 9px;font-family:var(--mono);font-size:12px}
+.tb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;gap:6px;background:transparent;border:1px solid transparent;color:var(--mute);border-radius:6px;padding:6px 9px;font-family:var(--mono);font-size:12px}
 .tb:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.tb[hidden]{display:none}
 .tb svg{width:14px;height:14px;flex:none}
 .tb.copy.done{color:var(--amber)}
-.readout h2{font-family:var(--mono);font-weight:600;font-size:14px;color:var(--ink);margin:0;min-width:0}
-.readout h2::before{content:"▸ ";color:var(--amber)}
+.readout h2{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--ink);margin:0;min-width:0}
 .readout h2 em{font-style:normal;color:var(--amber)}
 .readout b{color:var(--ink);font-weight:600}
 .readout .unhub{background:transparent;border:1px solid var(--rule-2);border-radius:999px;padding:1px 9px;font:12px var(--mono);color:var(--mute);margin-left:8px}
@@ -129,14 +123,14 @@ a{color:inherit} button{font:inherit;color:inherit;cursor:pointer}
 .readout .prep small{color:var(--mute);font-weight:400;font-size:11px}
 
 /* ---------- type of role, and what is new: a row above the area rail and the list ---------- */
-.kinds{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:10px}
+.kinds{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .kseg{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--rule-2);border-radius:9px}
 .kseg button{background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 14px;font-size:13.5px;font-weight:600;color:var(--mute);white-space:nowrap}
 .kseg button i{font:11.5px var(--mono);color:var(--dim);margin-left:7px}
 .kseg button:hover{color:var(--ink)}
 .kseg button[aria-pressed="true"]{color:var(--ink);background:var(--amber-dim);border-color:rgba(0,227,123,.4)}
 .kseg button[aria-pressed="true"] i{color:var(--amber)}
-.newb{background:transparent;border:1px solid rgba(0,227,123,.45);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--amber);white-space:nowrap}
+.newb{order:2;background:transparent;border:1px solid rgba(0,227,123,.45);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--amber);white-space:nowrap}
 .newb:hover{background:var(--amber-dim)}
 .newb[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#04120B}
 .newb[hidden]{display:none}
@@ -362,8 +356,11 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   .wrap{padding:10px 14px 30px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
   .bbar a{padding:7px 14px;gap:9px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
   .bbar .kicker,.bbar .pitch{display:none}
-  .readout{padding:6px 6px 6px 12px}
   .readout .x2,.readout .prep{display:none}
+  /* tablets: the type switch takes a row, then search and new this week share the next */
+  .kseg{order:-1;flex:1 1 100%;justify-content:center}
+  .search{order:0}
+  .newb{order:0;flex:none}
   .layout{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
   .areas{position:static;max-height:none;overflow:visible;padding-right:0}
   .areas h2{display:none}
@@ -434,11 +431,10 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   :root{--dock-h:58px}
   .bbar a{min-height:34px;padding-top:6px;padding-bottom:6px;font-size:11.5px}
   .wrap{padding-top:8px}
-  .head{display:block;padding:2px 0 0}
+  .head{padding:2px 0 0}
   .title{padding-bottom:8px}
   .mark{display:none}
   .head h1{font-size:clamp(18px,5.2vw,21px);line-height:1.15}
-  .head h1::after{display:none}
   .head .sub{display:none}
   /* search: pinned, with the filter button inside it */
   .search{position:sticky;top:0;z-index:22;background:var(--bg);padding:6px 0 8px;min-width:0;
@@ -453,14 +449,15 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   .ftog b[hidden]{display:none}
   .fbar{display:none}
   .filters{position:sticky;top:60px;z-index:19}
-  .readout{font-size:12px;padding:8px 11px}
+  .readout{font-size:12px;padding:0 0 0 2px}
   .readout h2{font-size:13px}
   .layout{margin-top:8px}
-  .kinds{margin-top:8px}
-  .kseg{width:100%}
   .kseg button{flex:1 1 auto;min-height:40px;padding:4px 6px;font-size:13px}
   .kseg button i{margin-left:5px;font-size:11px}
   .newb{display:none}
+  /* the row dissolves so the search box can stay pinned over the whole list */
+  .kinds{display:contents}
+  .kseg{width:100%}
   .area-list .newli{display:block}
   .areas .newli button{color:var(--amber);border-color:rgba(0,227,123,.45)}
   .areas .newli button[aria-pressed="true"]{background:var(--amber);color:#04120B}
@@ -475,8 +472,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   .seg.ins[aria-expanded="true"]{color:var(--amber)}
   .sheet{max-height:calc(100% - 120px)}
   .sheet-in{padding:14px 16px 18px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-  .readout .tools .tb .t{display:none}
-  .readout .tools .tb{min-width:40px;min-height:40px;justify-content:center;padding:0}
+  .readout .tools .tb{min-width:40px;min-height:40px;padding:0}
   .readout .tail{display:none}
 }
 /* landscape on a phone: the header should not eat the whole screen */
@@ -524,26 +520,18 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
       </span>
       <div>
         <h1>Christian's <span>Opportunity Board</span></h1>
-        <div class="sub">South Florida internships and apprenticeships · direct apply links · updated Dec 22, 2026</div>
+        <div class="sub">South Florida internships and apprenticeships · most apply straight to the employer · updated Dec 22, 2026</div>
       </div>
     </div>
+  </header>
+
+  <div class="kinds" id="controls">
     <form class="search" role="search">
       <input id="q" type="search" placeholder="Search company, title, or keyword" autocomplete="off" aria-label="Search listings">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <button type="button" class="clear" id="clearq" aria-label="Clear search">&times;</button>
       <button type="button" class="ftog" id="ftog" aria-controls="filters" aria-expanded="false" aria-label="Filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><b id="ftog-n" hidden></b></button>
     </form>
-  </header>
-
-  <section class="readout" id="readout">
-    <div class="ro" id="ro" aria-live="polite"></div>
-    <div class="tools">
-      <button class="tb copy" id="copy" type="button" aria-label="Copy a link to this view" title="Copy a link to this view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="t">Copy link</span></button>
-      <button class="tb reset" id="reset" type="button" aria-label="Reset filters" title="Reset filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="t">Reset</span></button>
-    </div>
-  </section>
-
-  <div class="kinds">
     <div class="kseg" id="kinds" role="group" aria-label="Type of role"></div>
     <button type="button" class="newb" id="new-week" aria-pressed="false" title="Added to the board in the last seven days, whenever the employer posted them" hidden></button>
   </div>
@@ -569,6 +557,14 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
           <span class="sortw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg><select id="f-sort" aria-label="Sort"><option value="new">Newest</option><option value="pay">Highest pay</option><option value="co">Employer A–Z</option><option value="title">Title A–Z</option></select></span>
         </div>
       </div>
+
+      <section class="readout" id="readout">
+        <div class="ro" id="ro" aria-live="polite"></div>
+        <div class="tools">
+          <button class="tb copy" id="copy" type="button" aria-label="Copy a link to this view" title="Copy a link to this view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="sr t" aria-live="polite">Copy link</span></button>
+          <button class="tb reset" id="reset" type="button" aria-label="Reset filters" title="Reset filters" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="t">Reset</span></button>
+        </div>
+      </section>
 
       <div class="cols" id="cols">
         <button type="button" class="asc" data-sort="title" aria-pressed="false" aria-label="Sort by title, A to Z">Role</button>
@@ -778,13 +774,6 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   // An announced edition has a month and nothing else yet, and says so.
   const whenOf = e => e.confirmed ? (e.when || monthOf(e)) : `${monthOf(e)} · date not posted`;
   const EV_PREVIEW = 2;   // how many the Get ready panel shows before "See all"
-  // The skills postings ask for most, counted by the build (SKILLS in build_data.py), for the
-  // whole board and for each area. The readout names the top three.
-  const SKILLS_RAW = {"all":["Communication skills","Excel","Social media"],"byArea":{"Health Sciences & Pharmacy":["Excel","PowerPoint","Customer service"],"Skilled Trades, Automotive & Aviation":["Communication skills"],"Creative: Media, Design & Production":["Social media","Adobe Creative Cloud"],"Software, IT, Data & AI":["Python","SQL","Java"],"Accounting, Tax & Audit":["Excel","Research","Communication skills"],"Finance, Banking & Insurance":["Excel","Communication skills","Microsoft Office"],"Marketing, Communications & PR":["Social media","Communication skills","Canva"],"Science, Sustainability & Environment":["Research"],"Hospitality, Events, Sports & Entertainment":["Project management","Social media"],"Legal":[],"Business, Management & Operations":["Excel","Communication skills","Microsoft Office"],"Human Resources & Talent":["Communication skills"],"Architecture, Construction & Design":["Project management","Communication skills"],"Mechanical, Electrical & Manufacturing Engineering":["Communication skills","Research","Lab experience"],"Civil, Structural & Environmental Engineering":["Communication skills","AutoCAD","Revit"],"Mental Health & Social Work":["Spanish","Bilingual"],"Education, Nonprofit & Community":[],"Sales & Business Development":["Tableau / Power BI","Excel","PowerPoint"]}};
-  const SKILLS = { all: Array.isArray(SKILLS_RAW && SKILLS_RAW.all) ? SKILLS_RAW.all.map(String) : [], byArea: (SKILLS_RAW && typeof SKILLS_RAW.byArea === 'object' && SKILLS_RAW.byArea) || {} };
-  const PROPER = /^(Excel|Microsoft|PowerPoint|Tableau|SQL|Python|AutoCAD|Canva|Java|JavaScript|Spanish|Adobe|Revit|C \/|AWS|GIS|Git|Salesforce|Bilingual)/;
-  const skillWord = s => PROPER.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
-  const listOf = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
   // The area rail (a strip on a phone).
   const ul = $('#areas');
@@ -961,9 +950,10 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     const qLabel = state.q ? `<em>“${esc(state.q)}”</em>` : '';
     const hub = HUB_LABELS.find(h => h.id === state.hub);
     const placeTitle = state.area ? esc(state.area) : '';
-    const title = placeTitle ? placeTitle + (qLabel ? ` · ${qLabel}` : '') : (qLabel ? `Results for ${qLabel}` : (hub ? 'Industry' : 'All areas'));
+    // A heading only when something narrows the view: the area rail already says "All areas".
+    const title = placeTitle ? placeTitle + (qLabel ? ` · ${qLabel}` : '') : (qLabel ? `Results for ${qLabel}` : (hub ? 'Industry' : (state.level ? 'Level' : '')));
     const jobs = list.filter(d => d.kind === 'Job').length, n = list.length, noun = nounFor(list);
-    const parts = [`<h2 id="rtitle">${title}</h2>`, `<span><b>${n}</b> ${noun}${n === 1 ? '' : 's'}</span>`];
+    const parts = [`<h2 id="rtitle"${title ? '' : ' class="sr"'}>${title || 'All listings'}</h2>`, `<span><b>${n}</b> ${noun}${n === 1 ? '' : 's'}</span>`];
     if (hub) parts[0] = `<h2 id="rtitle">${title}<button type="button" class="unhub" id="unhub" aria-label="Remove the ${esc(hub.label)} filter" title="Remove this industry filter">${esc(hub.label)} ×</button></h2>`;
     // No menu for level any more (nearly every listing is undergraduate); the insights page still links to one.
     if (state.level) parts[0] = parts[0].replace('</h2>', `<button type="button" class="unhub" id="unlevel" aria-label="Remove the ${esc(state.level)} filter" title="Remove this level filter">${esc(state.level)} ×</button></h2>`);
@@ -973,9 +963,6 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     if (n){
       const emp = new Set(list.map(d => empKey(d.company))).size;
       parts.push(`<span class="x2"><b>${emp}</b> employer${emp === 1 ? '' : 's'}</span>`);
-      // The skills are counted for internships and apprenticeships together, so they say nothing about apprenticeships alone.
-      const sk = (state.area ? (SKILLS.byArea[state.area] || []) : SKILLS.all).map(String).slice(0, 3);
-      if (sk.length >= 2 && state.type !== 'apprenticeship') parts.push(`<span class="x2">most asked${state.area ? ` in ${esc(short(state.area))}` : ''}: ${esc(listOf(sk.map(skillWord)))}</span>`);
     }
     const guide = state.area && GUIDES[state.area], bench = state.area && BENCH[state.area];
     if (guide || bench) parts.push(`<span class="prep">`
@@ -1000,6 +987,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
       if (top.length) list.splice(0, list.length, ...top, ...list.filter(d => !top.includes(d)));
     }
     $('#ro').innerHTML = readoutHTML(list);
+    $('#reset').hidden = !(activeCount() || state.q || state.sort !== 'new');
     const unhub = $('#unhub'); if (unhub) unhub.addEventListener('click', () => { state.hub = ''; refilter(); });
     const unlevel = $('#unlevel'); if (unlevel) unlevel.addEventListener('click', () => { state.level = ''; refilter(); });
     // Forty to a page; a page past the end (a stale link, a filter that shrank the list) clamps to the last.
@@ -1059,7 +1047,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     }
     return inset;
   }
-  const toList = () => { const a = $('#readout'); if (a) window.scrollTo({ top: Math.max(0, window.scrollY + a.getBoundingClientRect().top - stickyInset() - 10) }); };
+  const toList = () => { const a = $('#controls .kseg'); if (a) window.scrollTo({ top: Math.max(0, window.scrollY + a.getBoundingClientRect().top - stickyInset() - 10) }); };
   // Page numbers: always the first and last page, the current one and its neighbours, and an
   // ellipsis for each gap, so many pages fit on a phone.
   function pager(pages){
@@ -1178,7 +1166,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   function refilter(){
     state.page = 1; openId = null;
     render();
-    const anchor = $('#readout');
+    const anchor = $('#controls .kseg');
     if (!anchor) return;
     const inset = stickyInset() + 10, top = anchor.getBoundingClientRect().top;
     if (top < inset) window.scrollTo({ top: Math.max(0, window.scrollY + top - inset) });

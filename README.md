@@ -25,12 +25,13 @@ screen).
   other than undergraduate, the
   posting's own deadline ("closes Dec 4"), a language ("Spanish req." when required), and a
   flag such as "Commission-based".
-- **The readout** above the board says what the current view adds up to: how many
-  internships, their median hourly pay (the insights page's rules, 5 or more figures), how many
-  employers, and the three skills postings ask for most in that area. The skills come from the
-  build (`readout_skills` in `build_data.py`, `__SKILLS__` in the template); requirements such
-  as a GPA are left out. A tech area's guide and BuildersBench link sit at its right end, with
-  Copy link and Reset.
+- **The top of the page** is a small title and one row of controls: the type switch, search and
+  "new this week". On a phone the search box stays pinned while you scroll.
+- **The readout**, one line over the columns, says what the current view adds up to: how many
+  listings, their median hourly pay (the insights page's rules, 5 or more figures) and how many
+  employers. A heading appears only when an area, search or industry narrows the view. A tech
+  area's guide and BuildersBench link sit at its right end, with a copy-link button, and Reset
+  once something is filtered or re-sorted. Skills employers ask for are on the insights page.
 - **The type switch** (All, Internships, Apprenticeships) sits above the list and cuts across every
   area: an apprenticeship is a type of role (`kind` on the card), filed under its own field. The
   choice is kept as `#type=apprenticeship`. `#area=Apprenticeships`, an area for one day in
