@@ -619,6 +619,13 @@ def s(v):
     return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b\u2060\ufeff]", "", str(v)).strip()
 
 UPGRADED_HTTP = collections.Counter()
+# Employer logos come from Indeed's image host, the only outside host the page may load images
+# from (img-src in vercel.json). A card without one shows the employer's initial instead.
+LOGO_HOST = "https://d2q79iu7y748jz.cloudfront.net/"
+def logo_url(v):
+    v = s(v)
+    return v if v.startswith(LOGO_HOST) else ""
+
 def url_or_blank(v, upgrade=True):
     """Keep only http(s) URLs, and prefer the encrypted form.
 
@@ -752,6 +759,7 @@ def build_items(data, upgrade=True):
             apply=url_or_blank(d.get('externalApplyLink'), upgrade) or indeed, indeed=indeed,
             snippet=snippet_for(desc), details=details_for(desc), flag=flag_for(title, desc, pay), county=county_for(loc),
             deadline=deadline_for(title + "\n" + desc, date_str(d.get('postingDateParsed'))),
+            logo=logo_url(d.get('companyInfo/companyLogo')),
         ))
         items[-1]['lang'], items[-1]['langNeed'] = langs_for(title, desc)
         if not intern: NOT_INTERNSHIP_ITEMS.append(items.pop())
@@ -955,6 +963,8 @@ def finalize(out, upgrade=True):
         if JUNK_PAY.match(g['pay']) or IMPLAUSIBLE_PAY.match(g['pay']): g['pay'] = ""   # a published card keeps a pay figure through a merge
         g['company'] = company_name(g['company'])
         g['hubs'] = hubs_for(g)
+        if logo_url(g.get('logo')): g['logo'] = logo_url(g.get('logo'))
+        else: g.pop('logo', None)
         g['posted'] = date_str(g.get('posted'))
         # a card from an older build has no description left, so its deadline is read from
         # the title, summary and requirement bullets it carries; a stored one is kept
@@ -1146,7 +1156,7 @@ def merge_into(g, n):
         for v in n.get(k) or []:
             if v not in vals: vals.append(v)
         g[k] = vals
-    for k in ('pay', 'flag', 'indeed', 'mode', 'snippet', 'level', 'cat', 'kind'):
+    for k in ('pay', 'flag', 'indeed', 'mode', 'snippet', 'level', 'cat', 'kind', 'logo'):
         if not s(g.get(k)) and s(n.get(k)): g[k] = n[k]
     # A hand-made sheet is curated, so its say on the area beats a classifier's guess.
     if s(n.get('cat')) in SPOT_AREAS and s(n.get('kind')):
@@ -1744,7 +1754,7 @@ def security_headers(pages):
             "script-src " + " ".join(f"'{sha256_b64(x)}'" for x in scripts) + " 'self'",
             "style-src " + " ".join(f"'{sha256_b64(x)}'" for x in styles) + " https://fonts.googleapis.com",
             "font-src https://fonts.gstatic.com",
-            "img-src 'self' data:",
+            "img-src 'self' data: " + LOGO_HOST.rstrip("/"),
             # Vercel Analytics posts page views to a same-origin /_vercel/insights/* path, so
             # 'self' is what actually matters here; the vitals host covers Speed Insights.
             "connect-src 'self' https://vitals.vercel-insights.com",
