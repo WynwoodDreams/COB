@@ -807,6 +807,17 @@ stops analytics without breaking the page, so it is worth re-testing after any c
 Build only from spreadsheets you exported yourself. Parsing the workbook with `openpyxl`
 is the one place untrusted input is processed on your machine.
 
+## The Miami Jobs page
+
+`jobs.html` is a standalone page at `/jobs.html` for Miami-Dade jobs of every kind. It is the
+link in the Instagram bio. It loads `jobs.json` in the browser, writes every field with
+`textContent`, and uses a listing's link only when it is a plain `https` address.
+
+`jobs.json` is `{ "updated": "YYYY-MM-DD", "jobs": [ { key, title, company, location, category,
+pay, job_type, url, added } ] }`. The owner's n8n workflow ("Miami Jobs, Instagram and Jobs Page")
+commits it on Mondays and Thursdays: every job its reviewer approved that run goes in, and jobs
+older than 14 days drop off. Edit it by hand only to remove a listing.
+
 ## Files
 
 - `template.html`: page markup, styles and the client-side filtering script. Colours live in the `:root` block. `__DATA__` and `__DATE__` are filled in by the build.
@@ -819,6 +830,7 @@ is the one place untrusted input is processed on your machine.
 - `assistant_template.html`, `assistant.html`: the assistant page and its build. `api/assistant.js` is the Vercel function, `lib/assistant/` the code behind it, `test/` its tests and local server. See "The opportunity assistant".
 - `index.html`, `insights.html`: the generated pages. Do not edit by hand; change a template or the script and rebuild.
 - `vercel.json`: generated security headers, including a CSP for each page pinned to that build of it.
+- `jobs.html`, `jobs.json`: the Miami Jobs page (jobs of every kind, not internships) and its list. `jobs.json` is rewritten twice a week by the owner's n8n workflow through the GitHub API; `build_data.py` does not read or write either file. See "The Miami Jobs page".
 - `og.png`: 1200x630 link preview image, referenced by the Open Graph tags in the template.
   It has no counts on it, so it does not go stale and needs regenerating only if the palette changes.
 
