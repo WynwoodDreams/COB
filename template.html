@@ -46,7 +46,7 @@
   /* The Big Board: listings are one line each, so a screen holds a dozen of them. Everything
      that is not a listing sits on the dock along the bottom edge (Insights, Get ready, Ask). */
   --dock-h:42px;
-  --cols:minmax(0,3fr) minmax(0,1.4fr) minmax(0,1.1fr) 140px 44px 14px;
+  --cols:minmax(0,3fr) minmax(0,1.1fr) 140px 44px 14px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -139,6 +139,42 @@ a{color:inherit} button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- layout: the area rail beside the board ---------- */
 .layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:20px;margin-top:12px;align-items:start}
+/* a wide screen opens a listing in a panel beside the list instead of in place */
+@media (min-width:1180px){
+  .layout.panel{grid-template-columns:200px minmax(0,1fr) 340px;gap:16px}
+  .panel .side-panel{display:block}
+}
+.side-panel{display:none;position:sticky;top:10px;max-height:calc(100vh - var(--dock-h) - 20px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent;
+  background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 16px 16px}
+.side-panel .ph{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.side-panel .ph .logo{width:44px;height:44px;font-size:18px}
+.side-panel h3{font-size:16px;line-height:1.25;margin:0;font-weight:700}
+.side-panel .co{font-size:13px;color:var(--ink-2);margin-top:2px}
+.side-panel .loc{font-size:12.5px;color:var(--mute);margin-top:1px}
+.side-panel .x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:transparent;border:1px solid var(--rule-2);color:var(--mute);font-size:16px;line-height:1;padding:0}
+.side-panel .x:hover{color:var(--ink);border-color:var(--amber)}
+.side-panel .det{grid-template-columns:minmax(0,1fr);gap:4px;padding:0}
+.side-panel .det .side{order:-1;margin:4px 0 8px}
+.side-panel .det p.snip,.side-panel .det ul{font-size:13.5px}
+.side-panel .empty-p{color:var(--dim);font-size:13.5px;margin:0;text-align:center;padding:30px 0}
+/* the map: South Florida drawn inline, the city's pin placed by its coordinates */
+.map{margin-top:12px;border-radius:9px;overflow:hidden;border:1px solid var(--rule-2);background:#0B1613}
+.map svg{display:block;height:200px;width:auto;margin:6px auto}
+.map .land{fill:#132019;stroke:#2C3E37;stroke-width:.6}
+.map .water{fill:#0B1613}
+.map .cty{fill:none;stroke:#2C3E37;stroke-width:.5;stroke-dasharray:2 2}
+.map .lbl{font:600 5.5px var(--mono);fill:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.map .pin{fill:var(--amber);stroke:#04120B;stroke-width:1}
+.map .pin-ring{fill:none;stroke:var(--amber);stroke-width:1;opacity:.5}
+.map .here{font:700 7px var(--sans);fill:var(--ink);paint-order:stroke;stroke:#0B1613;stroke-width:3px;stroke-linejoin:round}
+.map-note{font:11px var(--mono);color:var(--dim);padding:5px 8px;border-top:1px solid var(--rule)}
+/* the employer's logo, or its initial */
+.logo{flex:none;width:34px;height:34px;border-radius:8px;background:var(--panel-2);border:1px solid var(--rule-2);display:flex;align-items:center;justify-content:center;overflow:hidden;font:700 14px var(--sans);color:var(--ink-2)}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff;opacity:0}
+.logo img.ok{opacity:1}
+.logo.h0{background:#1C2E36;color:#8FD3F0}.logo.h1{background:#2C2838;color:#C9B6FF}.logo.h2{background:#30271F;color:#FFC98A}.logo.h3{background:#1F3024;color:#8FE0A8}.logo.h4{background:#332228;color:#FFA3B5}.logo.h5{background:#2A2E1C;color:#DCE88A}
+.item.sel{background:var(--panel)}
+.item.sel::before{background:var(--amber)}
 .layout>*{min-width:0}
 .areas{position:sticky;top:10px;max-height:calc(100vh - var(--dock-h) - 20px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent;padding-right:2px}
 .areas h2{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin:4px 0 6px 10px}
@@ -193,11 +229,13 @@ a{color:inherit} button{font:inherit;color:inherit;cursor:pointer}
 .rh{width:100%;min-height:44px;background:transparent;border:0;text-align:left;color:var(--ink)}
 .rh:hover{background:var(--panel)}
 .rh:focus-visible{outline-offset:-2px}
-.c-role{display:flex;align-items:center;gap:7px;min-width:0}
+.c-role{display:flex;align-items:center;gap:10px;min-width:0;padding:5px 0}
+.c-role .tx{display:flex;flex-direction:column;min-width:0}
+.c-role .tl{display:flex;align-items:center;gap:7px;min-width:0}
 .c-role b{font-weight:600;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.c-role .em{font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.item.feat .c-role .em{color:var(--feat)}
 .item.open .c-role b{white-space:normal}
-.c-emp{font-size:13.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item.feat .c-emp{color:var(--feat)}
 .c-where{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-pay{font:12.5px var(--mono);color:var(--amber-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-age{font:12px var(--mono);color:var(--dim);text-align:right;white-space:nowrap}
@@ -395,7 +433,12 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
   .c-meta em{font-style:normal;color:var(--ink-2)}
   .tag.term{display:none}
   .item.feat .c-meta em{color:var(--feat)}
-  .c-emp,.c-where,.c-pay,.chev{display:none}
+  .c-where,.c-pay,.chev{display:none}
+  .c-role .em{display:none}
+  .c-role{flex-wrap:nowrap;align-items:flex-start}
+  .c-role .tl{flex-wrap:wrap;gap:4px 7px}
+  .logo{width:30px;height:30px;font-size:12px}
+  .c-role{padding:0}
   .c-meta u{text-decoration:none;color:var(--amber-2)}
   .det{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}
   .det .side{order:-1;flex-direction:row;flex-wrap:wrap;padding-top:2px}
@@ -567,8 +610,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
       </section>
 
       <div class="cols" id="cols">
-        <button type="button" class="asc" data-sort="title" aria-pressed="false" aria-label="Sort by title, A to Z">Role</button>
-        <button type="button" class="asc" data-sort="co" aria-pressed="false" aria-label="Sort by employer, A to Z">Employer</button>
+        <span><button type="button" class="asc" data-sort="title" aria-pressed="false" aria-label="Sort by title, A to Z">Role</button> &amp; <button type="button" class="asc" data-sort="co" aria-pressed="false" aria-label="Sort by employer, A to Z">employer</button></span>
         <span>Where</span>
         <button type="button" data-sort="pay" aria-pressed="false" aria-label="Sort by highest pay">Pay</button>
         <button type="button" class="r" data-sort="new" aria-pressed="true" aria-label="Sort by newest">Posted</button>
@@ -576,6 +618,8 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
       </div>
       <div class="rows" id="cards"></div>
     </main>
+
+    <aside class="side-panel" id="side-panel" aria-label="Listing details"></aside>
   </div>
 
   <footer class="foot">
@@ -698,6 +742,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     d.rate = hourly(d.pay);
     d.hq = hourlyQuote(d);
     d.trade = String(d.trade||'');
+    d.logo = safeUrl(d.logo);
     // Reached the board in the last seven days, by the visitor's own clock.
     const ad = /^\d{4}-\d{2}-\d{2}$/.test(d.added||'') ? asDate(d.added) : null;
     d.fresh = !!ad && (NOW - ad.getTime()) / DAY < 7;
@@ -878,8 +923,15 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
 
   // One listing: a line that opens in place.
   let openId = null;
+  // On a wide screen the open listing shows in a panel beside the list; below that, in place.
+  const PANEL = window.matchMedia('(min-width:1180px)');
+  const inPanel = () => PANEL.matches;
+  const initialOf = co => (co.replace(/^the\s+/i, '').trim()[0] || '?').toUpperCase();
+  const HUES = 6, hueOf = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % HUES; };
+  const logoHTML = d => d.logo ? `<span class="logo"><img src="${esc(d.logo)}" alt="" loading="lazy" decoding="async"></span>`
+    : `<span class="logo h${hueOf(d.company)}" aria-hidden="true">${esc(initialOf(d.company))}</span>`;
   function rowHTML(d){
-    const open = openId === d.id, nil = '<span class="nil" aria-hidden="true">·</span>', lower = d.title.toLowerCase();
+    const open = openId === d.id && !inPanel(), sel = openId === d.id && inPanel(), nil = '<span class="nil" aria-hidden="true">·</span>', lower = d.title.toLowerCase();
     const term = d.term.length ? shortTerm(d.term[0]) + (d.term.length > 1 ? ` +${d.term.length - 1}` : '') : '';
     const age = d.days == null ? '' : ageLabel(d.days).replace(' ago', '');
     const tags = [];
@@ -893,10 +945,9 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     if (d.lang.length){ const w = langWords(d); tags.push(`<span class="tag lang" title="${esc(w.tip)}">${esc(w.who)}${d.langNeed === 'required' ? ' req.' : ''}</span>`); }
     if (d.flag) tags.push(`<span class="tag flag">${esc(d.flag)}</span>`);
     const meta = [`<em>${esc(d.company)}</em>`, esc(where(d)), d.pay ? `<u>${esc(d.pay)}</u>` : '', esc(term)].filter(Boolean).join(' · ');
-    return `<div class="item${d.feat ? ' feat' : ''}${open ? ' open' : ''}" data-id="${d.id}">
+    return `<div class="item${d.feat ? ' feat' : ''}${open ? ' open' : ''}${sel ? ' sel' : ''}" data-id="${d.id}">
       <button type="button" class="rh" aria-expanded="${open}" aria-controls="det-${d.id}">
-        <span class="c-role"><b title="${esc(d.title)}">${esc(d.title)}</b>${tags.join('')}</span>
-        <span class="c-emp" title="${esc(d.company)}">${esc(d.company)}</span>
+        <span class="c-role">${logoHTML(d)}<span class="tx"><span class="tl"><b title="${esc(d.title)}">${esc(d.title)}</b>${tags.join('')}</span><span class="em" title="${esc(d.company)}">${esc(d.company)}</span></span></span>
         <span class="c-where" title="${esc(d.locs.map(l => l.loc).join('; '))}">${esc(where(d))}</span>
         <span class="c-pay" title="${esc(d.pay)}">${d.pay ? esc(d.pay) : '<span class="nil">Not listed</span>'}</span>
         <span class="c-age${d.days != null && d.days < 7 ? ' fresh' : ''}">${age ? `<time datetime="${esc(d.posted)}" title="${esc(fmtDate(d.posted))}">${esc(age)}</time>` : nil}</span>
@@ -936,6 +987,54 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
       </div>
     </div>`;
   }
+
+  // The panel beside the list: the open listing's details and a small map of where it is.
+  // Pins go by the first location's city; the coordinates below are city centres, so a pin
+  // says which city, not which block.
+  const CITY_XY = {'miami':[25.774,-80.194],'hialeah':[25.858,-80.278],'coral gables':[25.721,-80.268],'doral':[25.819,-80.355],'miami lakes':[25.909,-80.309],'miami beach':[25.791,-80.130],'miami gardens':[25.942,-80.246],'aventura':[25.956,-80.139],'homestead':[25.469,-80.478],'north miami':[25.890,-80.187],'kendall':[25.679,-80.317],'palmetto bay':[25.622,-80.325],'cutler bay':[25.581,-80.347],'opa-locka':[25.902,-80.250],'medley':[25.838,-80.328],'key biscayne':[25.692,-80.163],'sunny isles':[25.943,-80.123],'sunny isles beach':[25.943,-80.123],'pinecrest':[25.667,-80.308],'south miami':[25.708,-80.293],'north miami beach':[25.933,-80.163],'bal harbour':[25.891,-80.127],'florida city':[25.448,-80.479],'miami springs':[25.822,-80.290],'hialeah gardens':[25.865,-80.325],'sweetwater':[25.763,-80.373],'miami shores':[25.863,-80.193],'surfside':[25.879,-80.126],'west miami':[25.758,-80.296],'fort lauderdale':[26.122,-80.137],'deerfield beach':[26.318,-80.100],'sunrise':[26.134,-80.300],'miramar':[25.987,-80.303],'pompano beach':[26.238,-80.125],'plantation':[26.134,-80.232],'hollywood':[26.011,-80.149],'margate':[26.244,-80.206],'coral springs':[26.271,-80.271],'davie':[26.063,-80.233],'tamarac':[26.213,-80.250],'weston':[26.100,-80.400],'hallandale beach':[25.981,-80.148],'dania beach':[26.052,-80.144],'dania':[26.052,-80.144],'cooper city':[26.057,-80.272],'wilton manors':[26.160,-80.139],'coconut creek':[26.252,-80.179],'pembroke pines':[26.003,-80.296],'lauderhill':[26.140,-80.213],'oakland park':[26.172,-80.132],'lighthouse point':[26.276,-80.087],'parkland':[26.310,-80.237],'southwest ranches':[26.059,-80.339],'lauderdale lakes':[26.166,-80.208],'north lauderdale':[26.217,-80.226],'pembroke park':[25.988,-80.175],'lauderdale by the sea':[26.191,-80.097],'boca raton':[26.368,-80.129],'delray beach':[26.461,-80.073],'west palm beach':[26.715,-80.054],'boynton beach':[26.525,-80.067],'jupiter':[26.934,-80.094],'palm beach gardens':[26.823,-80.138],'wellington':[26.659,-80.241],'lake worth':[26.617,-80.072],'lake worth beach':[26.617,-80.072],'royal palm beach':[26.708,-80.230],'palm beach':[26.705,-80.036],'riviera beach':[26.775,-80.058],'greenacres':[26.627,-80.135],'north palm beach':[26.817,-80.082],'juno beach':[26.880,-80.053],'tequesta':[26.968,-80.102],'lantana':[26.587,-80.052],'palm springs':[26.636,-80.096]};
+  // the drawing: lon -80.95 to -79.95 across, lat 27.0 down to 25.2; 1 degree = 100 units
+  const MX = (lon) => ((lon + 80.95) * 100).toFixed(1), MY = (lat) => ((27.0 - lat) * 100).toFixed(1);
+  const pts = a => a.map(([la, lo]) => `${MX(lo)},${MY(la)}`).join(' ');
+  // the coast and the county lines, as a handful of points each
+  const COAST = [[27.0,-80.08],[26.93,-80.07],[26.77,-80.03],[26.60,-80.04],[26.45,-80.06],[26.32,-80.08],[26.20,-80.09],[26.05,-80.11],[25.95,-80.12],[25.85,-80.12],[25.76,-80.13],[25.68,-80.16],[25.55,-80.30],[25.45,-80.33],[25.30,-80.40],[25.20,-80.55],[25.20,-80.95],[27.0,-80.95]];
+  const KEYS = [[25.76,-80.13],[25.70,-80.15],[25.62,-80.17],[25.60,-80.16],[25.70,-80.14],[25.76,-80.12]];   // Key Biscayne and the bay's edge, roughly
+  const CTY = [[[26.32,-80.95],[26.32,-80.08]], [[25.96,-80.95],[25.96,-80.12]]];
+  function mapHTML(d){
+    const loc = (d.locs[0].loc || '').replace(/,\s*(FL|Florida)\b.*$/i, '').trim(), key = loc.toLowerCase(), xy = CITY_XY[key];
+    if (!xy) return '';
+    const [la, lo] = xy, x = MX(lo), y = MY(la);
+    return `<div class="map" aria-hidden="true"><svg viewBox="0 0 100 180"><rect class="water" width="100" height="180"/>
+      <polygon class="land" points="${pts(COAST)}"/><polygon class="land" points="${pts(KEYS)}"/>
+      ${CTY.map(l => `<polyline class="cty" points="${pts(l)}"/>`).join('')}
+      <text class="lbl" x="4" y="26">Palm Beach</text><text class="lbl" x="4" y="90">Broward</text><text class="lbl" x="4" y="150">Miami-Dade</text>
+      <circle class="pin-ring" cx="${x}" cy="${y}" r="5"/><circle class="pin" cx="${x}" cy="${y}" r="2.6"/>
+      <text class="here" x="${x}" y="${(+y) - 7}" text-anchor="middle">${esc(loc)}</text></svg>
+      <div class="map-note">${esc(loc)}${d.locs.length > 1 ? ` · ${d.locs.length} locations` : ''} · city, not the exact address</div></div>`;
+  }
+  function panelHTML(d){
+    const loc = d.locs.map(l => l.loc).filter(Boolean).join(' · ');
+    return `<button type="button" class="x" data-close-panel aria-label="Close details">×</button>
+      <div class="ph">${logoHTML(d)}<div><h3>${esc(d.title)}</h3><div class="co">${esc(d.company)}</div>${loc ? `<div class="loc">${esc(loc)}${d.mode ? ` · ${esc(d.mode)}` : ''}</div>` : ''}</div></div>
+      ${detHTML(d)}${mapHTML(d)}`;
+  }
+  function drawPanel(){
+    const el = $('#side-panel'), d = openId && inPanel() ? BYID.get(openId) : null;
+    $('.layout').classList.toggle('panel', inPanel());
+    el.innerHTML = d ? panelHTML(d) : `<p class="empty-p">Click a listing to see its details here.</p>`;
+  }
+  $('#side-panel').addEventListener('click', e => {
+    if (e.target.closest('[data-close-panel]')){ const id = openId; openId = null; render(); const r = $(`#cards .item[data-id="${id}"] .rh`); if (r) r.focus(); return; }
+    const major = e.target.closest('.majors button'); if (major){ state.major = major.dataset.major; syncInputs(); refilter(); }
+  });
+  if (PANEL.addEventListener) PANEL.addEventListener('change', () => render());
+  document.addEventListener('load', e => { if (e.target.matches && e.target.matches('.logo img')) e.target.classList.add('ok'); }, true);
+  document.addEventListener('error', e => {
+    const img = e.target; if (!(img.matches && img.matches('.logo img'))) return;
+    const it = img.closest('.item, .side-panel'), d = it && it.dataset.id ? BYID.get(it.dataset.id) : (openId ? BYID.get(openId) : null);
+    const co = d ? d.company : ''; const box = img.parentElement;
+    box.className = 'logo h' + hueOf(co); box.setAttribute('aria-hidden', 'true'); box.textContent = initialOf(co);
+    if (d) d.logo = '';   // so the next render draws the initial straight away
+  }, true);
 
   function joinHTML(){
     if (!safeUrl(NEWSLETTER_URL)) return '';
@@ -1005,6 +1104,7 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     }
     const noun = nounFor(list);
     $('#seg-board-v').textContent = pages > 1 ? `${from + 1}–${to} of ${list.length} ${noun}s` : `${list.length} ${noun}${list.length === 1 ? '' : 's'}`;
+    drawPanel();
     const n = activeCount();
     $('#filter-count').innerHTML = n ? `<span class="on">${n} on</span>` : (filters.classList.contains('collapsed') ? 'show' : 'hide');
     const fn = $('#ftog-n'); fn.hidden = !n; fn.textContent = n ? String(n) : '';
@@ -1027,6 +1127,10 @@ button.seg:hover,a.seg:hover{color:var(--ink);background:var(--panel)}
     const before = it.getBoundingClientRect().top;
     const prev = $('#cards .item.open');
     openId = openId === d.id ? null : d.id;
+    if (inPanel()){
+      const was = $('#cards .item.sel'); if (was && was !== it){ const p = BYID.get(was.dataset.id); was.outerHTML = rowHTML(p); }
+      it.outerHTML = rowHTML(d); drawPanel(); $(`#cards .item[data-id="${d.id}"] .rh`).focus({ preventScroll:true }); return;
+    }
     if (prev && prev !== it){ const p = BYID.get(prev.dataset.id); prev.outerHTML = rowHTML(p); }
     it.outerHTML = rowHTML(d);
     const now = $(`#cards .item[data-id="${d.id}"]`);

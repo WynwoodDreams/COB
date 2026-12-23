@@ -14,12 +14,18 @@ The board is built so internships get the screen and everything else waits one t
 (since Dec 1, 2026; before that each listing was a tall card, and one fitted on a laptop
 screen).
 
-- **One line per listing**: role, employer, where, pay ("Not listed" when the posting is silent) and how long ago it was posted,
+- **One line per listing**: the employer's logo (from the export; a card without one shows the
+  employer's initial), the role with the employer under it, where, pay ("Not listed" when the posting is silent) and how long ago it was posted,
   under column headings that sort the board (Role and Employer A to Z, Pay highest first,
   Posted newest first). Ten fit on a 1180 by 760 laptop screen and six on a phone. Clicking a
   line opens it in place: the chips, the summary, what the posting asks for, the majors it is
   aimed at, every location, the source line, and Apply. One line is open at a time, and the
   line you clicked keeps its place on the screen when the one above it closes.
+- **On a wide screen (1180px and up)** a clicked listing opens in a panel beside the list: the same
+  details, with Apply at the top and a small map under them. The map is South Florida drawn inline
+  (`COAST`, `CTY` in the template), with a pin at the listing's first city (`CITY_XY`); it says
+  which city, not the address, and a city the table does not know draws no map. Below that width a
+  listing opens in place as before.
 - **Tags on the line** carry what should not wait for a click: FEATURED (paid, see below), an
   apprenticeship's trade and the term (each only when the title does not already say it), a level
   other than undergraduate, the
